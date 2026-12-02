@@ -62,7 +62,9 @@ A CDK app with its own package (`cd infra && npm ci`). Synth reads the viewer-re
 - CI runs on GitHub-hosted runners, actions pinned to full commit SHAs, with a read-only token. The Claude review is
   the exception: it calls the shared reusable workflow at its moving `v2` tag, which only that repository's maintainer
   can move, so each release reaches this repository without a pull request here. Its token can also comment on pull
-  requests and get the OIDC token that reads the review's Claude token.
+  requests and get the OIDC token that reads the review's Claude token. The Gemini review is a second exception, at
+  the `v1` tag of `princelundgren/prince-gemini-pr-review-workflow`: it runs only when the maintainer adds the
+  `gemini-review` label and never gates a merge.
 - Signed commits; changes land through pull requests.
 - **An agent merges only its own pull request**, once every check is green and Claude's review is read: the summary
   comment whose first line is `## Claude review of <sha>` must name the head. With no such summary, stop and leave the
