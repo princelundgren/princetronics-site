@@ -57,8 +57,8 @@ A CDK app with its own package (`cd infra && npm ci`). Synth reads the viewer-re
 - Lists of entries go through `publishedEntries()` in `src/lib/entries.ts`, never `getCollection` directly, so drafts
   stay out of production pages, tags, RSS and the sitemap.
 - Old comments are plain text: never `set:html`, never author links.
-- No third-party scripts or cookies. First-party JavaScript, Astro prefetch, and hydrated React/Astryx islands are
-  allowed.
+- No third-party scripts or cookies, except privacy-enhanced `youtube-nocookie.com` embeds for project demo videos.
+  First-party JavaScript, Astro prefetch, and hydrated React/Astryx islands are allowed.
 - The design is `docs/superpowers/specs/2026-11-05-princetronics-rebuild-design.md`; change it with the code it
   describes.
 - CI runs on GitHub-hosted runners, actions pinned to full commit SHAs, with a read-only token. The Claude review is

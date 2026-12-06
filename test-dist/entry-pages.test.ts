@@ -24,13 +24,19 @@ describe('project and article pages', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it('has none of the removed blocks and loads nothing from YouTube', () => {
-    for (const path of ['projects/read-433mhz-codes/index.html', 'articles/pin-your-ci-actions/index.html']) {
-      const html = page(path);
-      for (const removed of ['aria-label="On this page"', 'class="why-how-result"', '← Projects', '← Articles', '<iframe']) {
-        expect(html, `${path} ${removed}`).not.toContain(removed);
+  it('has none of the removed blocks and embeds project videos in-page', () => {
+    const guideHtml = page('projects/read-433mhz-codes/index.html');
+    const articleHtml = page('articles/pin-your-ci-actions/index.html');
+    for (const html of [guideHtml, articleHtml]) {
+      for (const removed of ['aria-label="On this page"', 'class="why-how-result"', '← Projects', '← Articles']) {
+        expect(html, removed).not.toContain(removed);
       }
     }
+    expect(guideHtml).toContain('src="https://www.youtube-nocookie.com/embed/example0001"');
+    expect(guideHtml).not.toContain('Watch the video on YouTube');
+    expect(guideHtml).not.toContain('Parts &amp; tools');
+    expect(guideHtml).not.toContain('href="#what-youll-need"');
+    expect(articleHtml).not.toContain('<iframe');
   });
 
   it('colours every token of a code block at 4.5:1 or more on its background', () => {

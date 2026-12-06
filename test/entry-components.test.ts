@@ -60,22 +60,32 @@ describe('PartsList', () => {
 describe('EntryDemo', () => {
   const cover = { src: '/cover.jpg', width: 1200, height: 800, format: 'jpg' as const };
 
-  it('links the cover to the video, loading nothing from YouTube', async () => {
+  it('embeds an in-page youtube-nocookie player with no outbound YouTube link', async () => {
     const html = await container.renderToString(EntryDemo, {
-      props: { cover, coverAlt: 'The board', video: 'https://www.youtube.com/watch?v=abc123' },
+      props: { cover, coverAlt: 'The board', video: 'https://www.youtube.com/watch?v=abc123XYZ' },
     });
 
-    expect(html).toContain('href="https://www.youtube.com/watch?v=abc123"');
-    expect(html).toContain('Watch the video on YouTube');
-    expect(html.match(/<a[\s>]/g)).toHaveLength(1);
-    expect(html).toContain('<svg');
-    expect(html).not.toContain('<iframe');
+    expect(html).toContain('<iframe');
+    expect(html).toContain('src="https://www.youtube-nocookie.com/embed/abc123XYZ"');
+    expect(html).toContain('title="The board"');
+    expect(html).not.toMatch(/<a[\s>]/);
   });
 
-  it('shows the cover alone without a video link', async () => {
+  it('shows the cover alone without a video', async () => {
     const html = await container.renderToString(EntryDemo, { props: { cover, coverAlt: 'The board' } });
 
     expect(html).toContain('alt="The board"');
+    expect(html).not.toContain('<iframe');
+    expect(html).not.toMatch(/<a[\s>]/);
+  });
+
+  it('falls back to the cover photo when video is not a valid YouTube watch URL', async () => {
+    const html = await container.renderToString(EntryDemo, {
+      props: { cover, coverAlt: 'The board', video: 'javascript:alert(1)' },
+    });
+
+    expect(html).toContain('alt="The board"');
+    expect(html).not.toContain('<iframe');
     expect(html).not.toMatch(/<a[\s>]/);
   });
 });

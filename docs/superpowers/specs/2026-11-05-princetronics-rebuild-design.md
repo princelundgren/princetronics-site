@@ -70,8 +70,8 @@ Three collections, tag pages and three standalone pages. Pages look like the app
 Every project and article starts the same way:
 1. the title;
 2. one line under it, the entry's `summary`;
-3. for a project, the demo: its cover photo. With a `video`, the photo carries a play button and links to the video
-   on YouTube; nothing from YouTube loads on the site. An article goes straight on; its cover still shows on its card
+3. for a project, the demo: with a `video`, an in-page `youtube-nocookie.com` embed player; otherwise its cover photo
+   (clickable for full-size lightbox). An article goes straight on; its cover still shows on its card
    and in link previews;
 4. one quiet line with the date, and the updated date when there is one.
 
