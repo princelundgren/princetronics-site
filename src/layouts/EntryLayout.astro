@@ -1,14 +1,16 @@
 ---
 import { type CollectionEntry, getEntry } from 'astro:content';
+import { Heading } from '@astryxdesign/core/Heading';
+import { AstryxEntryFrame, type RelatedLink, type TagLink } from '../components/astryx/AstryxEntryFrame';
 import EntryDemo from '../components/EntryDemo.astro';
 import PartsList from '../components/PartsList.astro';
 import { monthYear } from '../lib/dates';
 import { isPublished } from '../lib/entries';
-import { splitAtFirstStep } from '../lib/guide-body';
-import { entryUrl, type Section } from '../lib/urls';
 import { suggestFixUrl } from '../lib/fix-link';
+import { splitAtFirstStep } from '../lib/guide-body';
 import { hasLearningEntries } from '../lib/navigation';
 import { tagSlug } from '../lib/tags';
+import { entryUrl, type Section } from '../lib/urls';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -29,7 +31,13 @@ const relatedArticles = project
         article !== undefined && isPublished(article, import.meta.env.PROD),
     )
   : [];
-const hasLinks = project !== undefined && (project.repoUrl !== undefined || relatedArticles.length > 0);
+
+const links: RelatedLink[] = [
+  ...(project?.repoUrl ? [{ label: 'Source code', href: project.repoUrl }] : []),
+  ...relatedArticles.map((article) => ({ label: article.data.title, href: entryUrl('articles', article.id) })),
+];
+
+const tags: TagLink[] = data.tags.map((tag) => ({ label: tag, href: `/tag/${tagSlug(tag)}/` }));
 const guideBody = guide && splitAtFirstStep(await Astro.slots.render('default'));
 ---
 
@@ -42,50 +50,31 @@ const guideBody = guide && splitAtFirstStep(await Astro.slots.render('default'))
   showLearning={await hasLearningEntries()}
   currentSection={section}
 >
-  <article class="entry">
-    <h1>{data.title}</h1>
-    <p class="summary">{data.summary}</p>
-    {project && <EntryDemo cover={project.cover} coverAlt={project.coverAlt} video={project.video} />}
-    <p class="date">
-      <time datetime={data.publishDate.toISOString()}>{monthYear(data.publishDate)}</time>{
-        data.updatedDate && `, updated ${data.updatedDate.getUTCFullYear()}`
-      }
-    </p>
+  <AstryxEntryFrame
+    title={data.title}
+    summary={data.summary}
+    dateIso={data.publishDate.toISOString()}
+    dateLabel={monthYear(data.publishDate)}
+    updatedYear={data.updatedDate?.getUTCFullYear()}
+    links={links}
+    tags={tags}
+    suggestFixHref={suggestFixUrl(pageUrl, data.title)}
+  >
+    {project && <EntryDemo slot="demo" cover={project.cover} coverAlt={project.coverAlt} video={project.video} />}
 
     {
       guide && guideBody ? (
-        <div class="entry-content">
+        <>
           <Fragment set:html={guideBody.intro} />
-          <h2 id="what-youll-need">What you’ll need</h2>
+          <Heading level={2} id="what-youll-need">What you’ll need</Heading>
           <PartsList parts={guide.parts} tools={guide.tools} />
           <Fragment set:html={guideBody.steps} />
-        </div>
+        </>
       ) : (
-        <div class="entry-content">
-          <slot />
-        </div>
+        <slot />
       )
     }
 
-    {
-      hasLinks && (
-        <p class="links">
-          <strong>Links:</strong>
-          {project?.repoUrl && <a href={project.repoUrl}>Source code</a>}
-          {relatedArticles.map((article) => <a href={entryUrl('articles', article.id)}>{article.data.title}</a>)}
-        </p>
-      )
-    }
-
-    {
-      data.tags.length > 0 && (
-        <div class="tags">
-          {data.tags.map((tag) => <a href={`/tag/${tagSlug(tag)}/`}>{tag}</a>)}
-        </div>
-      )
-    }
-
-    <p class="suggest-fix"><a href={suggestFixUrl(pageUrl, data.title)}>Suggest a fix</a></p>
-    <slot name="discussion" />
-  </article>
+    <slot name="discussion" slot="discussion" />
+  </AstryxEntryFrame>
 </BaseLayout>

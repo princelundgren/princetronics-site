@@ -1,5 +1,7 @@
 ---
 import { render } from 'astro:content';
+import { mdxComponents } from '../components/astryx/AstryxMdx';
+import { AstryxProsePage } from '../components/astryx/AstryxProsePage';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { hasLearningEntries } from '../lib/navigation';
 import { requirePage } from '../lib/pages';
@@ -8,7 +10,14 @@ const page = await requirePage('about');
 const { Content } = await render(page);
 ---
 
-<BaseLayout title={page.data.title} description={page.data.summary} canonicalPath="/about/" showLearning={await hasLearningEntries()} currentSection="about">
-  <h1>{page.data.title}</h1>
-  <Content />
+<BaseLayout
+  title={page.data.title}
+  description={page.data.summary}
+  canonicalPath="/about/"
+  showLearning={await hasLearningEntries()}
+  currentSection="about"
+>
+  <AstryxProsePage title={page.data.title}>
+    <Content components={mdxComponents} />
+  </AstryxProsePage>
 </BaseLayout>

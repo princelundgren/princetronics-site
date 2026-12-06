@@ -1,12 +1,12 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import BaseLayout from '../src/layouts/BaseLayout.astro';
+import { createReactContainer } from './astro-container';
 
 describe('BaseLayout', () => {
   let html: string;
 
   beforeAll(async () => {
-    const container = await AstroContainer.create();
+    const container = await createReactContainer();
     html = await container.renderToString(BaseLayout, {
       props: { title: 'About', description: 'Who writes this site.', canonicalPath: '/about/', showLearning: false },
       slots: { default: '<p>Body</p>' },
@@ -27,7 +27,7 @@ describe('BaseLayout', () => {
   });
 
   it('has Projects, Articles and About in the navigation, and Learning only when asked', () => {
-    const nav = html.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const nav = html.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
     expect(nav).toContain('href="/projects/"');
     expect(nav).toContain('href="/articles/"');
@@ -44,30 +44,26 @@ describe('BaseLayout', () => {
     expect(footer).toContain('href="/about/"');
   });
 
-  it('opens the header with the P mark, a home link named PrinceTronics', () => {
-    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
-    const [, attributes = '', text] = header.match(/<a([^>]*)>([^<]*)<\/a>/) ?? [];
+  it('opens the top navigation with a home link named PrinceTronics', () => {
+    const nav = html.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
-    expect(attributes).toContain('href="/"');
-    expect(attributes).toContain('aria-label="PrinceTronics"');
-    expect(text).toBe('P');
-    expect(header.replace(/<[^>]+>/g, ' ')).not.toContain('PrinceTronics');
+    expect(nav).toMatch(/<a[^>]*href="\/"[^>]*>[\s\S]*?PrinceTronics[\s\S]*?<\/a>/);
   });
 
   it('marks the current section in the navigation', async () => {
-    const container = await AstroContainer.create();
+    const container = await createReactContainer();
     const projects = await container.renderToString(BaseLayout, {
       props: { title: 'Projects', description: 'All projects.', canonicalPath: '/projects/', showLearning: false, currentSection: 'projects' },
     });
-    const nav = projects.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const nav = projects.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
-    expect(nav).toMatch(/<a[^>]*href="\/projects\/"[^>]*aria-current="true"|<a[^>]*aria-current="true"[^>]*href="\/projects\/"/);
+    expect(nav).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/projects\/"|<a[^>]*href="\/projects\/"[^>]*aria-current="page"/);
     expect(nav.match(/aria-current/g)).toHaveLength(1);
     expect(html).not.toContain('aria-current');
   });
 
   it('leaves out the canonical URL and og:url for a page with no address of its own', async () => {
-    const container = await AstroContainer.create();
+    const container = await createReactContainer();
     const notFound = await container.renderToString(BaseLayout, {
       props: { title: 'Page not found', description: 'This page does not exist.', showLearning: false },
     });

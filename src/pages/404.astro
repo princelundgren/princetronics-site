@@ -1,13 +1,9 @@
 ---
+import { AstryxNotFound } from '../components/astryx/AstryxNotFound';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { hasLearningEntries } from '../lib/navigation';
 ---
 
-<BaseLayout
-  title="Page not found"
-  description="This page does not exist."
-  showLearning={await hasLearningEntries()}
->
-  <h1>Page not found</h1>
-  <p>This page doesn’t exist. Try the <a href="/">home page</a>, <a href="/projects/">projects</a> or <a href="/articles/">articles</a>.</p>
+<BaseLayout title="Page not found" description="This page does not exist." showLearning={await hasLearningEntries()}>
+  <AstryxNotFound />
 </BaseLayout>

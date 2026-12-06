@@ -1,5 +1,6 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
+import { AstryxEntryDemo } from './astryx/AstryxEntryDemo';
 
 interface Props {
   cover: ImageMetadata;
@@ -8,17 +9,15 @@ interface Props {
 }
 
 const { cover, coverAlt, video } = Astro.props;
+const optimized = await getImage({ src: cover, width: 1200 });
+const coverWidth = typeof optimized.attributes.width === 'number' ? optimized.attributes.width : cover.width;
+const coverHeight = typeof optimized.attributes.height === 'number' ? optimized.attributes.height : cover.height;
 ---
 
-<div class="demo">
-  {
-    video ? (
-      <a href={video} aria-label="Watch the video on YouTube">
-        <Image src={cover} alt={coverAlt} width={1200} class="cover" />
-        <span class="play" aria-hidden="true">▶</span>
-      </a>
-    ) : (
-      <Image src={cover} alt={coverAlt} width={1200} class="cover" />
-    )
-  }
-</div>
+<AstryxEntryDemo
+  coverSrc={optimized.src}
+  coverWidth={coverWidth}
+  coverHeight={coverHeight}
+  coverAlt={coverAlt}
+  video={video}
+/>
