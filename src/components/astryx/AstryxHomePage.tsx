@@ -5,7 +5,6 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Layout } from '@astryxdesign/core/Layout';
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { OverflowList } from '@astryxdesign/core/OverflowList';
 import { Section } from '@astryxdesign/core/Section';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
@@ -57,11 +56,6 @@ export function AstryxHomePage({ summary, entries, topics }: AstryxHomePageProps
                     <Button label="Browse projects" href="/projects/" variant="primary" size="md" />
                     <Button label="Read articles" href="/articles/" variant="secondary" size="md" />
                   </HStack>
-                  <MetadataList orientation="horizontal">
-                    <MetadataListItem label="Projects">{projectCount}</MetadataListItem>
-                    <MetadataListItem label="Articles">{articleCount}</MetadataListItem>
-                    <MetadataListItem label="Topics">{topics.length}</MetadataListItem>
-                  </MetadataList>
                 </VStack>
 
                 {featured && <AstryxEntryCard {...featured} isFeatured headingLevel={2} />}
