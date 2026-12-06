@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs",
     "test": "vitest run --dir test",
     "test:dist": "astro build && npm run build:edge && vitest run --dir test-dist",
     "build:edge": "tsx edge/build-function.ts",
@@ -17,12 +18,21 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.4",
+    "@astrojs/react": "7.1.9",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
-    "astro": "^7.4.12"
+    "@astryxdesign/core": "0.7.19",
+    "@astryxdesign/theme-neutral": "0.7.19",
+    "@stylexjs/stylex": "0.19.2",
+    "astro": "^7.4.12",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astryxdesign/cli": "0.7.19",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0",

@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { mdxComponents } from '../../components/astryx/AstryxMdx';
 import EarlierDiscussion from '../../components/EarlierDiscussion.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
 import { publishedEntries } from '../../lib/entries';
@@ -16,6 +17,6 @@ const oldComments = await oldCommentsFor('projects', entry.id);
 ---
 
 <EntryLayout entry={entry} section="projects">
-  <Content />
+  <Content components={mdxComponents} />
   <EarlierDiscussion slot="discussion" comments={oldComments} />
 </EntryLayout>

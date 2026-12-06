@@ -1,10 +1,11 @@
 ---
-import EntryList from '../../components/EntryList.astro';
+import { AstryxSectionPage } from '../../components/astryx/AstryxSectionPage';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { publishedEntries } from '../../lib/entries';
+import { toEntryCards } from '../../lib/entry-cards';
 import { hasLearningEntries } from '../../lib/navigation';
 
-const projects = await publishedEntries('projects');
+const projects = await toEntryCards(await publishedEntries('projects'));
 ---
 
 <BaseLayout
@@ -14,6 +15,9 @@ const projects = await publishedEntries('projects');
   showLearning={await hasLearningEntries()}
   currentSection="projects"
 >
-  <h1>Projects</h1>
-  <EntryList entries={projects} />
+  <AstryxSectionPage
+    heading="Projects"
+    description="Maker builds and software projects, many with step-by-step guides."
+    entries={projects}
+  />
 </BaseLayout>

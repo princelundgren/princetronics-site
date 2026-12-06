@@ -1,13 +1,14 @@
 ---
 import { getEntry } from 'astro:content';
-import EntryList from '../components/EntryList.astro';
+import { AstryxHomePage } from '../components/astryx/AstryxHomePage';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { allPublishedEntries } from '../lib/entries';
+import { toEntryCards } from '../lib/entry-cards';
 import { hasLearningEntries } from '../lib/navigation';
 
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('The home page needs pages/about.md: its summary is the line under the site name');
-const entries = await allPublishedEntries();
+const entries = await toEntryCards(await allPublishedEntries());
 ---
 
 <BaseLayout
@@ -16,7 +17,5 @@ const entries = await allPublishedEntries();
   canonicalPath="/"
   showLearning={await hasLearningEntries()}
 >
-  <h1>PrinceTronics</h1>
-  <p class="summary">{about.data.summary}</p>
-  <EntryList entries={entries} />
+  <AstryxHomePage summary={about.data.summary} entries={entries} />
 </BaseLayout>
