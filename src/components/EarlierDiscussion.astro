@@ -7,4 +7,4 @@ interface Props {
 }
 ---
 
-<AstryxEarlierDiscussion comments={Astro.props.comments} />
+{Astro.props.comments.length > 0 && <AstryxEarlierDiscussion client:visible comments={Astro.props.comments} />}

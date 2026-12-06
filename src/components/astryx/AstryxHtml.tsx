@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { jsx, jsxs } from 'react/jsx-runtime';
+import { VStack } from '@astryxdesign/core/VStack';
 import { type Components, toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
@@ -13,15 +14,18 @@ export interface AstryxHtmlProps {
 }
 
 export function AstryxHtml({ html }: AstryxHtmlProps) {
+  if (!html.trim()) return null;
   const tree = parser.parse(html);
   return (
     <AstryxTheme>
-      {toJsxRuntime(tree, {
-        Fragment,
-        jsx,
-        jsxs,
-        components: mdxComponents as Components,
-      })}
+      <VStack gap={4}>
+        {toJsxRuntime(tree, {
+          Fragment,
+          jsx,
+          jsxs,
+          components: mdxComponents as Components,
+        })}
+      </VStack>
     </AstryxTheme>
   );
 }

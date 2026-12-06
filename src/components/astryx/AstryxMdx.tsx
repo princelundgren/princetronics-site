@@ -1,63 +1,88 @@
-import type { AnchorHTMLAttributes, HTMLAttributes, ImgHTMLAttributes, ReactNode } from 'react';
-import { Card } from '@astryxdesign/core/Card';
+import type { AnchorHTMLAttributes, HTMLAttributes, ImgHTMLAttributes, OlHTMLAttributes, ReactNode } from 'react';
+import { Blockquote } from '@astryxdesign/core/Blockquote';
 import { Code } from '@astryxdesign/core/Code';
 import { Divider } from '@astryxdesign/core/Divider';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { AstryxTheme } from './AstryxTheme';
 
 type HeadingProps = HTMLAttributes<HTMLHeadingElement> & { children?: ReactNode };
 type CodeProps = HTMLAttributes<HTMLElement> & { 'data-block'?: string; children?: ReactNode };
 
+/**
+ * Element overrides for unified plain-prose Markdown/MDX HTML rendered inside `<AstryxHtml>`.
+ * Because `<AstryxHtml>` wraps the whole fragment in one `<AstryxTheme>`, all elements
+ * share theme and compound-component contexts (such as `TableContext`).
+ * Note: `.mdx` entries are restricted to standard prose (no embedded React islands or custom
+ * components), since post-processing HTML rewrites matching tags across the fragment.
+ */
 export const mdxComponents = {
   h2: ({ id, children }: HeadingProps) => (
-    <AstryxTheme>
-      <Heading level={2} id={id}>
-        {children}
-      </Heading>
-    </AstryxTheme>
+    <Heading level={2} id={id}>
+      {children}
+    </Heading>
   ),
   h3: ({ id, children }: HeadingProps) => (
-    <AstryxTheme>
-      <Heading level={3} id={id}>
-        {children}
-      </Heading>
-    </AstryxTheme>
+    <Heading level={3} id={id}>
+      {children}
+    </Heading>
   ),
   h4: ({ id, children }: HeadingProps) => (
-    <AstryxTheme>
-      <Heading level={4} id={id}>
-        {children}
-      </Heading>
-    </AstryxTheme>
+    <Heading level={4} id={id}>
+      {children}
+    </Heading>
   ),
   p: ({ children }: { children?: ReactNode }) => (
-    <AstryxTheme>
-      <Text as="p" textWrap="pretty">
-        {children}
-      </Text>
-    </AstryxTheme>
+    <Text as="p" textWrap="pretty">
+      {children}
+    </Text>
   ),
-  a: ({ href, children }: AnchorHTMLAttributes<HTMLAnchorElement> & { children?: ReactNode }) => (
-    <AstryxTheme>
-      <Link href={href}>{children}</Link>
-    </AstryxTheme>
+  a: ({ href, id, rel, children }: AnchorHTMLAttributes<HTMLAnchorElement> & { children?: ReactNode }) => (
+    <Link href={href} id={id} rel={rel}>
+      {children}
+    </Link>
   ),
-  hr: () => (
-    <AstryxTheme>
-      <Divider />
-    </AstryxTheme>
+  hr: () => <Divider />,
+  blockquote: ({ children }: { children?: ReactNode }) => <Blockquote>{children}</Blockquote>,
+  table: ({ children }: { children?: ReactNode }) => (
+    <Table dividers="rows" isStriped hasHover>
+      {children}
+    </Table>
   ),
-  blockquote: ({ children }: { children?: ReactNode }) => (
-    <AstryxTheme>
-      <blockquote>
-        <Card variant="muted" padding={4}>
-          {children}
-        </Card>
-      </blockquote>
-    </AstryxTheme>
+  thead: ({ children }: { children?: ReactNode }) => <TableHeader>{children}</TableHeader>,
+  tbody: ({ children }: { children?: ReactNode }) => <TableBody>{children}</TableBody>,
+  tr: ({ children }: { children?: ReactNode }) => <TableRow>{children}</TableRow>,
+  th: ({ children }: { children?: ReactNode }) => <TableHeaderCell>{children}</TableHeaderCell>,
+  td: ({ children }: { children?: ReactNode }) => <TableCell>{children}</TableCell>,
+  ul: ({ children }: HTMLAttributes<HTMLUListElement>) => (
+    <ul
+      style={{
+        paddingInlineStart: 'var(--spacing-5)',
+        listStyleType: 'disc',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--spacing-2)',
+      }}
+    >
+      {children}
+    </ul>
   ),
+  ol: ({ start, children }: OlHTMLAttributes<HTMLOListElement>) => (
+    <ol
+      start={start}
+      style={{
+        paddingInlineStart: 'var(--spacing-5)',
+        listStyleType: 'decimal',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--spacing-2)',
+      }}
+    >
+      {children}
+    </ol>
+  ),
+  li: ({ id, children }: HTMLAttributes<HTMLLIElement>) => <li id={id}>{children}</li>,
   pre: ({
     class: cls,
     className,
@@ -84,9 +109,7 @@ export const mdxComponents = {
         {children}
       </code>
     ) : (
-      <AstryxTheme>
-        <Code>{children}</Code>
-      </AstryxTheme>
+      <Code>{children}</Code>
     ),
   img: ({ src, alt, width, height }: ImgHTMLAttributes<HTMLImageElement>) => (
     <img
