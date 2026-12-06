@@ -119,22 +119,18 @@ the cover, "Project" or "Article" with the month and year, the title, and the `s
 
 ## Look
 
-Calm and light, in the greys of the WordPress site, with the sky blue of its logo as the accent.
+Built with Meta's Astryx design system (`@astryxdesign/core` + `@astryxdesign/theme-neutral`), rendered through Astro's
+React integration (`@astrojs/react`), with no custom CSS rules or `:root` overrides (`src/styles/global.css` imports
+only `@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
 
-- **Header:** a thin charcoal (`#2f3238`) bar. On the left, the mark: a sky-blue (`#74b6d8`) rounded tile holding a
-  serif "P", written as text, not an image, and linking home. The navigation on the right; the current section's item
-  is white with a sky-blue underline. No site name in the header.
-- **Footer:** the same charcoal, with "PrinceTronics" and the Follow, RSS and About links.
-- **Type:** headings in Source Serif 4 at weight 300; body text in Inter at 400, and 500 for the navigation and tag
-  pills. Both fonts are served from the site itself, not from Google *(my call)*.
-- **Colour:** headings `#444`, text `#666`, on white. No black text. Links and tag pills in a darker shade of the sky
-  blue; the sky blue itself only on charcoal or as an accent, since on white it is too light for text.
-- **Contrast:** all text meets WCAG 2.2 AA, 4.5:1 for normal text, so small grey text such as dates and captions is no
-  lighter than `#767676`.
-- **Dark mode:** follows the reader's system setting: the charcoal as the page, lighter greys for text, the same sky
-  blue, and the same contrast *(my call)*.
-- **Code blocks:** dark, with a copy button, in Shiki's `github-dark-default` colours, whose comments also meet AA *(my
-  call: Astro's default `github-dark` greys its comments at 3:1)*.
+- **Navigation:** Astryx `TopNav` (`PrinceTronics` home link on the left; `Projects`, `Articles`, `Learning` when
+  present, and `About` items), collapsing into a hydrated `MobileNav` drawer on compact viewports.
+- **Footer:** Astryx `Section` with top divider inside `AppShell`/`Layout`, showing "PrinceTronics" and the Follow, RSS
+  and About links.
+- **Typography, colour and dark mode:** Owned by `@astryxdesign/theme-neutral`, including self-hosted `.woff2` fonts
+  (nothing loaded from Google) and WCAG AA light/dark tokens.
+- **Code blocks:** Shiki's `github-dark-default` colours for fenced code blocks in MDX (whose comments meet AA), and
+  Astryx `Code`/`CodeBlock` for inline code and archived plain-text comments.
 
 ## Migration
 

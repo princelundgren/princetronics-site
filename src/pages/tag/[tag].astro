@@ -1,7 +1,8 @@
 ---
-import EntryList from '../../components/EntryList.astro';
+import { AstryxSectionPage } from '../../components/astryx/AstryxSectionPage';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { allPublishedEntries } from '../../lib/entries';
+import { toEntryCards } from '../../lib/entry-cards';
 import { hasLearningEntries } from '../../lib/navigation';
 import { collectTags, tagSlug } from '../../lib/tags';
 
@@ -15,6 +16,7 @@ export async function getStaticPaths() {
 
 const { tag } = Astro.params;
 const { label, entries } = Astro.props;
+const cards = await toEntryCards(entries);
 ---
 
 <BaseLayout
@@ -23,6 +25,5 @@ const { label, entries } = Astro.props;
   canonicalPath={`/tag/${tag}/`}
   showLearning={await hasLearningEntries()}
 >
-  <h1>Tagged “{label}”</h1>
-  <EntryList entries={entries} />
+  <AstryxSectionPage heading={`Tagged “${label}”`} entries={cards} />
 </BaseLayout>
