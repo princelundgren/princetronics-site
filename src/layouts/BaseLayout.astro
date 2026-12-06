@@ -46,11 +46,37 @@ const navItems: TopNavLinkItem[] = [
     <meta property="og:site_name" content="PrinceTronics" />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (() => {
+        try {
+          const m = localStorage.getItem('princetronics-theme');
+          if (m === 'light' || m === 'dark') {
+            document.documentElement.dataset.theme = m;
+            document.documentElement.dataset.astryxScheme = m;
+            document.documentElement.style.colorScheme = m;
+          }
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <AstryxTopNav client:load siteName="PrinceTronics" homeHref="/" navItems={navItems} />
     <AstryxShell>
       <slot />
     </AstryxShell>
+    <script is:inline>
+      (() => {
+        try {
+          const m = localStorage.getItem('princetronics-theme');
+          if (m === 'light' || m === 'dark') {
+            for (const el of document.querySelectorAll('[data-astryx-theme]')) {
+              el.dataset.theme = m;
+              el.dataset.astryxScheme = m;
+              el.style.colorScheme = m;
+            }
+          }
+        } catch {}
+      })();
+    </script>
   </body>
 </html>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { MobileNav } from '@astryxdesign/core/MobileNav';
@@ -8,6 +10,7 @@ import { SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { Theme } from '@astryxdesign/core/theme';
 import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav';
 import { defaultThemeSlug, themes } from '../../astryx-themes';
+import { useThemeMode } from '../../lib/theme-mode';
 
 export interface TopNavLinkItem {
   label: string;
@@ -24,13 +27,18 @@ export interface AstryxTopNavProps {
 export function AstryxTopNav({ siteName, homeHref, navItems }: AstryxTopNavProps) {
   const isCompact = useMediaQuery('(max-width: 640px)');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [mode, setMode, effectiveScheme] = useThemeMode();
 
   useEffect(() => {
     if (!isCompact) setIsMenuOpen(false);
   }, [isCompact]);
 
+  const toggleTheme = () => {
+    setMode(effectiveScheme === 'dark' ? 'light' : 'dark');
+  };
+
   return (
-    <Theme theme={themes[defaultThemeSlug]}>
+    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
       <TopNav
         label="Main"
         heading={<TopNavHeading heading={siteName} headingHref={homeHref} />}
@@ -44,15 +52,23 @@ export function AstryxTopNav({ siteName, homeHref, navItems }: AstryxTopNavProps
           ) : undefined
         }
         endContent={
-          isCompact && navItems.length > 0 ? (
-            <IconButton
-              label="Open navigation menu"
-              icon={<Icon icon="menu" />}
+          <HStack gap={2} align="center">
+            <Button
+              label={effectiveScheme === 'dark' ? 'Light mode' : 'Dark mode'}
               variant="ghost"
               size="sm"
-              onClick={() => setIsMenuOpen(true)}
+              onClick={toggleTheme}
             />
-          ) : undefined
+            {isCompact && navItems.length > 0 && (
+              <IconButton
+                label="Open navigation menu"
+                icon={<Icon icon="menu" />}
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsMenuOpen(true)}
+              />
+            )}
+          </HStack>
         }
       />
       {isCompact && navItems.length > 0 && (
