@@ -1,14 +1,10 @@
-import { useState } from 'react';
 import { AspectRatio } from '@astryxdesign/core/AspectRatio';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Icon } from '@astryxdesign/core/Icon';
-import { Lightbox } from '@astryxdesign/core/Lightbox';
 import { Text } from '@astryxdesign/core/Text';
-import { Theme } from '@astryxdesign/core/theme';
-import { defaultThemeSlug, themes } from '../../astryx-themes';
-import { useThemeMode } from '../../lib/theme-mode';
+import { AstryxTheme } from './AstryxTheme';
 
 export interface AstryxEntryDemoProps {
   coverSrc: string;
@@ -19,12 +15,10 @@ export interface AstryxEntryDemoProps {
 }
 
 export function AstryxEntryDemo({ coverSrc, coverWidth, coverHeight, coverAlt, video }: AstryxEntryDemoProps) {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [mode] = useThemeMode();
   const ratio = coverWidth > 0 && coverHeight > 0 ? Math.min(Math.max(coverWidth / coverHeight, 4 / 3), 16 / 9) : 16 / 10;
 
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+    <AstryxTheme>
       <Card variant="default" elevation="low" padding={0} data-entry-demo="true">
         <AspectRatio ratio={ratio} fit="cover">
           <img
@@ -35,35 +29,21 @@ export function AstryxEntryDemo({ coverSrc, coverWidth, coverHeight, coverAlt, v
             decoding="async"
           />
         </AspectRatio>
-        <HStack justify="between" align="center" wrap="wrap" gap={3} padding={3}>
-          <Text type="supporting" color="secondary" textWrap="pretty" aria-hidden="true">
-            {coverAlt}
-          </Text>
-          <HStack gap={2} wrap="wrap">
+        {video && (
+          <HStack justify="between" align="center" wrap="wrap" gap={3} padding={3}>
+            <Text type="supporting" color="secondary" textWrap="pretty" aria-hidden="true">
+              {coverAlt}
+            </Text>
             <Button
-              label="Inspect photo"
-              variant="ghost"
+              label="Watch the video on YouTube"
+              href={video}
+              variant="secondary"
               size="sm"
-              onClick={() => setLightboxOpen(true)}
+              endContent={<Icon icon="externalLink" size="sm" />}
             />
-            {video && (
-              <Button
-                label="Watch the video on YouTube"
-                href={video}
-                variant="secondary"
-                size="sm"
-                endContent={<Icon icon="externalLink" size="sm" />}
-              />
-            )}
           </HStack>
-        </HStack>
+        )}
       </Card>
-      <Lightbox
-        isOpen={lightboxOpen}
-        onOpenChange={setLightboxOpen}
-        hasZoom
-        media={{ src: coverSrc, alt: coverAlt, caption: coverAlt, type: 'image' }}
-      />
-    </Theme>
+    </AstryxTheme>
   );
 }

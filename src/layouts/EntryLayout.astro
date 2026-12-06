@@ -3,6 +3,7 @@ import { type CollectionEntry, getEntry } from 'astro:content';
 import { Heading } from '@astryxdesign/core/Heading';
 import { AstryxEntryFrame, type RelatedLink, type TagLink } from '../components/astryx/AstryxEntryFrame';
 import { AstryxHtml } from '../components/astryx/AstryxHtml';
+import { AstryxPageLightbox } from '../components/astryx/AstryxPageLightbox';
 import { AstryxTheme } from '../components/astryx/AstryxTheme';
 import EntryDemo from '../components/EntryDemo.astro';
 import PartsList from '../components/PartsList.astro';
@@ -91,4 +92,5 @@ const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
 
     <slot name="discussion" slot="discussion" />
   </AstryxEntryFrame>
+  <AstryxPageLightbox client:idle />
 </BaseLayout>
