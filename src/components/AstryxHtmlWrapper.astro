@@ -1,0 +1,7 @@
+---
+import { AstryxHtml } from './astryx/AstryxHtml';
+
+const html = await Astro.slots.render('default');
+---
+
+<AstryxHtml html={html} />

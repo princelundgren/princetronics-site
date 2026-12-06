@@ -1,12 +1,13 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import type { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import EntryDemo from '../src/components/EntryDemo.astro';
 import PartsList from '../src/components/PartsList.astro';
+import { createReactContainer } from './astro-container';
 
 let container: AstroContainer;
 
 beforeAll(async () => {
-  container = await AstroContainer.create();
+  container = await createReactContainer();
 });
 
 describe('PartsList', () => {
@@ -19,9 +20,9 @@ describe('PartsList', () => {
       { name: 'Jumper wires', quantity: 3 },
     ]);
 
-    expect(html.match(/<li/g)).toHaveLength(2);
+    expect(html.match(/<li\b/g)).toHaveLength(2);
     expect(html).toContain('Jumper wires');
-    expect(html).toMatch(/class="qty"[^>]*>3</);
+    expect(html).toContain('>3<');
   });
 
   it('shows a price when one is given', async () => {
@@ -30,7 +31,8 @@ describe('PartsList', () => {
 
   it('links an https shop, set apart from the name', async () => {
     const html = await render([{ name: 'Uno', quantity: 1, whereToBuy: 'https://store.arduino.cc/uno' }]);
-    expect(html).toContain('Uno · <a href="https://store.arduino.cc/uno"');
+    expect(html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, '').replace(/\s+/g, ' ')).toContain('Uno · where to buy');
+    expect(html).toMatch(/<a[^>]*href="https:\/\/store\.arduino\.cc\/uno"[^>]*>[\s\S]*?where to buy[\s\S]*?<\/a>/);
   });
 
   it('shows plain text and a javascript: URL as text, never as a link', async () => {
@@ -61,7 +63,9 @@ describe('EntryDemo', () => {
     });
 
     expect(html).toContain('href="https://www.youtube.com/watch?v=abc123"');
-    expect(html).toContain('aria-label="Watch the video on YouTube"');
+    expect(html).toContain('Watch the video on YouTube');
+    expect(html.match(/<a\b/g)).toHaveLength(1);
+    expect(html).toContain('<svg');
     expect(html).not.toContain('<iframe');
   });
 

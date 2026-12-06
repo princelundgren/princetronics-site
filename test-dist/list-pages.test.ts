@@ -5,20 +5,26 @@ import { describe, expect, it } from 'vitest';
 const page = (path: string) => readFileSync(`dist/${path}`, 'utf8');
 const linkedEntries = (html: string) => [...html.matchAll(/href="\/(projects|articles)\/([^/"]+)\/"/g)].map(([, , id]) => id);
 
-const cardsIn = (html: string) => html.match(/<article class="entry-card"[\s\S]*?<\/article>/g) ?? [];
-const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const cardsIn = (html: string) => html.match(/<article data-entry-card="true"[\s\S]*?<\/article>/g) ?? [];
+const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 describe('home page', () => {
   it("opens with the site's name and the About page's summary", () => {
-    expect(page('index.html')).toMatch(/<h1[^>]*>PrinceTronics<\/h1>\s*<p[^>]*>Who writes this site and why\.<\/p>/);
+    const html = page('index.html');
+    const h1Index = html.indexOf('>PrinceTronics</h1>');
+    const summaryIndex = html.indexOf('Who writes this site and why.');
+
+    expect(h1Index).toBeGreaterThan(-1);
+    expect(summaryIndex).toBeGreaterThan(h1Index);
   });
 
   it('shows each card as cover, kind and date, linked title, then summary', () => {
     const [drone = '', article = ''] = cardsIn(page('index.html'));
 
+    expect(drone.indexOf('<img')).toBeGreaterThan(-1);
     expect(drone.indexOf('<img')).toBeLessThan(drone.indexOf('Project'));
-    expect(textOf(drone)).toMatch(/Project · Mar 2026\s*A 3-inch FPV drone\s*A small, quiet/);
-    expect(textOf(article)).toMatch(/Article · Feb 2026\s*Pin your CI actions to commit SHAs\s*A tag can move under you/);
+    expect(textOf(drone)).toMatch(/Project\s+Mar 2026\s+A 3-inch FPV drone\s+A small, quiet/);
+    expect(textOf(article)).toMatch(/Article\s+Feb 2026\s+Pin your CI actions to commit SHAs\s+A tag can move under you/);
   });
 
   it('gives each card exactly one link, its title', () => {
@@ -33,7 +39,7 @@ describe('home page', () => {
   });
 
   it('links Learning in the navigation when the learning list has entries', () => {
-    expect(page('index.html').match(/<nav[\s\S]*?<\/nav>/)?.[0]).toContain('href="/learning/"');
+    expect(page('index.html').match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0]).toContain('href="/learning/"');
   });
 });
 

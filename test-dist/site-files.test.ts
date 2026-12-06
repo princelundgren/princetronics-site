@@ -73,13 +73,14 @@ describe('standalone pages', () => {
 });
 
 describe('client-side JavaScript', () => {
-  it('is only the copy button: one inline script per page and no islands', () => {
+  it('loads no third-party scripts on any page', () => {
     for (const path of htmlFiles) {
       const html = read(path);
+      const externalScripts = [...html.matchAll(/<script[^>]*\bsrc=["']([^"']+)["']/gi)]
+        .map(([, src]) => src)
+        .filter((src) => !src.startsWith('/_astro/'));
 
-      expect(html.match(/<script/g) ?? [], path).toHaveLength(1);
-      expect(html, path).toContain('navigator.clipboard');
-      expect(html, path).not.toContain('<astro-island');
+      expect(externalScripts, path).toEqual([]);
     }
   });
 });

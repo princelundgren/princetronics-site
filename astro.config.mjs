@@ -1,37 +1,34 @@
 // @ts-check
 import { join } from 'node:path';
 import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import { resolveContentDir } from './src/lib/content-dir.ts';
 
 const contentDir = resolveContentDir(process.env, process.cwd());
 
+/** @type {import('shiki').ShikiTransformer} */
+const markBlockCode = {
+  name: 'princetronics-mark-block-code',
+  code(node) {
+    node.properties['data-block'] = 'true';
+  },
+};
+
 export default defineConfig({
   site: 'https://www.princetronics.com',
+  output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
+  prefetch: true,
   publicDir: join(contentDir, 'public'),
-  integrations: [mdx(), sitemap()],
-  markdown: { shikiConfig: { theme: 'github-dark-default' } },
-  fonts: [
-    {
-      name: 'Source Serif 4',
-      cssVariable: '--font-heading',
-      provider: fontProviders.fontsource(),
-      weights: [300, 600],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['Georgia', 'serif'],
+  vite: { build: { cssTarget: 'safari18' } },
+  integrations: [mdx(), react(), sitemap()],
+  markdown: {
+    shikiConfig: {
+      theme: 'github-dark-default',
+      transformers: [markBlockCode],
     },
-    {
-      name: 'Inter',
-      cssVariable: '--font-text',
-      provider: fontProviders.fontsource(),
-      weights: [400, 500],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['system-ui', 'sans-serif'],
-    },
-  ],
+  },
 });

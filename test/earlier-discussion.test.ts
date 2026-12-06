@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import type { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import EarlierDiscussion from '../src/components/EarlierDiscussion.astro';
 import { commentFileSchema } from '../src/lib/schemas';
+import { createReactContainer } from './astro-container';
 
 // The fixture holds a thread, an orphaned reply, and a comment with <script>, <a href> and a code fence.
 const { comments } = commentFileSchema.parse(
@@ -14,7 +15,7 @@ describe('EarlierDiscussion', () => {
   let html: string;
 
   beforeAll(async () => {
-    container = await AstroContainer.create();
+    container = await createReactContainer();
     html = await container.renderToString(EarlierDiscussion, { props: { comments } });
   });
 
@@ -38,11 +39,11 @@ describe('EarlierDiscussion', () => {
     const wiring = { ...comments[0], text: 'My wiring:\nVCC -> 5V\nGND -> GND' };
     const rendered = await container.renderToString(EarlierDiscussion, { props: { comments: [wiring] } });
 
-    expect(rendered).toMatch(/<p>My wiring:<br\/?>VCC -&gt; 5V<br\/?>GND -&gt; GND<\/p>/);
+    expect(rendered).toMatch(/<p[^>]*>My wiring:<br\/?>VCC -&gt; 5V<br\/?>GND -&gt; GND<\/p>/);
   });
 
   it('renders a fenced block as code', () => {
-    expect(html).toMatch(/<pre><code>void loop\(\) \{\n {2}blink\(\);\n\}<\/code><\/pre>/);
+    expect(html).toMatch(/<code[^>]*>[\s\S]*void loop\(\)[\s\S]*  blink\(\);[\s\S]*<\/code>/);
   });
 
   it('renders nothing without comments', async () => {
