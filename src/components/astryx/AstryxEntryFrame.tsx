@@ -29,7 +29,7 @@ export interface AstryxEntryFrameProps {
   section: ContentSection;
   area?: 'maker' | 'software';
   isGuide?: boolean;
-  videoHref?: string;
+  hasVideo?: boolean;
   repoUrl?: string;
   title: string;
   summary: string;
@@ -48,7 +48,7 @@ export function AstryxEntryFrame({
   section,
   area,
   isGuide,
-  videoHref,
+  hasVideo,
   repoUrl,
   title,
   summary,
@@ -65,7 +65,6 @@ export function AstryxEntryFrame({
   const sectionLabel = section === 'projects' ? 'Project' : 'Article';
   const areaLabel = area === 'maker' ? 'Maker' : area === 'software' ? 'Software' : undefined;
   const headerWidth = demo ? 920 : 760;
-  const showVideoAction = Boolean(videoHref && !demo);
 
   return (
     <AstryxTheme>
@@ -79,7 +78,7 @@ export function AstryxEntryFrame({
                     <Token label={sectionLabel} size="sm" color="default" />
                     {areaLabel && <Token label={areaLabel} size="sm" color="gray" />}
                     {isGuide && <Token label="Guide" size="sm" color="blue" />}
-                    {videoHref && <Token label="Video" size="sm" color="teal" />}
+                    {hasVideo && <Token label="Video" size="sm" color="teal" />}
                   </HStack>
                   <Heading level={1} type="display-2" textWrap="balance">
                     {title}
@@ -96,30 +95,14 @@ export function AstryxEntryFrame({
                     <time dateTime={dateIso}>{dateLabel}</time>
                     {updatedYear !== undefined ? `, updated ${updatedYear}` : ''}
                   </Text>
-                  {(showVideoAction || repoUrl || isGuide) && (
-                    <HStack gap={2} wrap="wrap">
-                      {showVideoAction && (
-                        <Button
-                          label="Watch video"
-                          href={videoHref}
-                          variant="primary"
-                          size="sm"
-                          endContent={<Icon icon="externalLink" size="sm" />}
-                        />
-                      )}
-                      {repoUrl && (
-                        <Button
-                          label="Source code"
-                          href={repoUrl}
-                          variant={showVideoAction ? 'secondary' : 'primary'}
-                          size="sm"
-                          endContent={<Icon icon="externalLink" size="sm" />}
-                        />
-                      )}
-                      {isGuide && (
-                        <Button label="Parts & tools" href="#what-youll-need" variant="secondary" size="sm" />
-                      )}
-                    </HStack>
+                  {repoUrl && (
+                    <Button
+                      label="Source code"
+                      href={repoUrl}
+                      variant="primary"
+                      size="sm"
+                      endContent={<Icon icon="externalLink" size="sm" />}
+                    />
                   )}
                 </HStack>
               </VStack>

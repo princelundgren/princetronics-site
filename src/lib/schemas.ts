@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { tagSlug } from './tags';
+import { youtubeEmbedUrl } from './youtube';
 
 /** The `image()` helper Astro passes to a collection schema; tests pass a stand-in. */
 export type ImageField<T extends z.ZodType = z.ZodType> = () => T;
@@ -18,13 +19,9 @@ const guideSchema = z.object({
 
 const videoSchema = z
   .url({ protocol: /^https$/, hostname: /^(www\.)?youtube\.com$/ })
-  .refine(
-    (url) => {
-      const parsed = URL.parse(url);
-      return parsed?.pathname === '/watch' && Boolean(parsed.searchParams.get('v'));
-    },
-    { error: (issue) => `Video ${JSON.stringify(issue.input)} must be a YouTube watch URL: https://www.youtube.com/watch?v=<id>` },
-  );
+  .refine((url) => Boolean(youtubeEmbedUrl(url)), {
+    error: (issue) => `Video ${JSON.stringify(issue.input)} must be a YouTube watch URL: https://www.youtube.com/watch?v=<id>`,
+  });
 
 const tagSchema = z.string().refine((tag) => tagSlug(tag) !== '', {
   error: (issue) => `Tag ${JSON.stringify(issue.input)} needs at least one ASCII letter or digit to make its page URL`,

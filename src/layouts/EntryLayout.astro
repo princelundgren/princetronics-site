@@ -14,6 +14,7 @@ import { splitAtFirstStep } from '../lib/guide-body';
 import { hasLearningEntries } from '../lib/navigation';
 import { tagSlug } from '../lib/tags';
 import { entryUrl, type Section } from '../lib/urls';
+import { youtubeEmbedUrl } from '../lib/youtube';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -62,7 +63,7 @@ const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
     section={section}
     area={project?.area}
     isGuide={Boolean(guide)}
-    videoHref={project?.video}
+    hasVideo={Boolean(project?.video && youtubeEmbedUrl(project.video))}
     repoUrl={project?.repoUrl}
     title={data.title}
     summary={data.summary}

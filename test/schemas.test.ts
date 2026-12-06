@@ -58,6 +58,8 @@ describe('project schema', () => {
       'http://www.youtube.com/watch?v=abc123',
       'https://youtube.com.example.com/watch?v=abc123',
       'youtube.com/watch?v=abc123',
+      'https://www.youtube.com/watch?v=short',
+      'https://www.youtube.com/watch?v=bad/id',
       'not a url',
     ]) {
       const result = projectSchema.safeParse({ ...showcase, video });
