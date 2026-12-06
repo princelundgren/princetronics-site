@@ -219,7 +219,8 @@ Calm and light, in the greys of the WordPress site, with the sky blue of its log
   - **Deploy role:** list, write and delete in the site bucket, and read the viewer-request function; nothing else.
   - **Infrastructure role:** separate, for infrastructure changes, used by a manually started workflow. It can only
     assume the workload account's CDK bootstrap roles (deploy, file publishing, lookup). No workflow reaches the
-    hosted zone's account: the maintainer deploys the record-writer access stack there by hand.
+    hosted zone's account: the maintainer deploys the hosted zone stack (`PrinceTronics-Zone`) and the record-writer
+    access stack (`PrinceTronics-ZoneAccess`) there by hand.
   - **Trust conditions:** `aud` = `sts.amazonaws.com`, and `sub` pinned to the `main` branch. GitHub Free gives a
     private repository no environments, and the maintainer keeps the Free plan (maintainer, 2026-11-06). The content
     repo is new, so its `sub` uses GitHub's immutable form with owner and repository IDs
@@ -250,8 +251,11 @@ Calm and light, in the greys of the WordPress site, with the sky blue of its log
 ## Hosting and cut-over
 
 - **Accounts:** the site's stacks (bucket, distribution, function, certificate, web ACL, plan subscription, deploy
-  roles) live in a **workload account**. Where the hosted zone and the registration live is in the operational notes;
-  the infrastructure code takes the hosted zone's account and ID as deploy inputs.
+  roles) live in a **workload account**. The retained, termination-protected hosted zone stack (`PrinceTronics-Zone`)
+  and record-writer access stack (`PrinceTronics-ZoneAccess`) live in the **hosted zone's account**. On a fresh setup,
+  deploy `PrinceTronics-Zone` first (passing a placeholder `hostedZoneId` input) and feed its `HostedZoneId` output back
+  as the `hostedZoneId` deploy input for `PrinceTronics-ZoneAccess` and `PrinceTronics-Site`; when adopting an existing
+  zone, use `cdk import PrinceTronics-Zone` instead of creating a duplicate.
   - The certificate and the web ACL must be in us-east-1, so the edge stack lives there.
 - **Delivery:**
   - A private S3 bucket behind one CloudFront distribution with origin access control.
