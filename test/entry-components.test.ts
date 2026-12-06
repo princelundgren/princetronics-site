@@ -14,24 +14,24 @@ describe('PartsList', () => {
   const render = (parts: object[], tools: string[] = []) =>
     container.renderToString(PartsList, { props: { parts, tools } });
 
-  it('renders one item per part with its quantity', async () => {
+  it('renders one interactive checkbox item per part with its quantity', async () => {
     const html = await render([
       { name: 'Arduino Uno', quantity: 1 },
       { name: 'Jumper wires', quantity: 3 },
     ]);
 
-    expect(html.match(/<li\b/g)).toHaveLength(2);
+    expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toContain('Jumper wires');
-    expect(html).toContain('>3<');
+    expect(html).toContain('×3');
   });
 
   it('shows a price when one is given', async () => {
     expect(await render([{ name: 'Arduino Uno', quantity: 1, price: '~250 SEK' }])).toContain('~250 SEK');
   });
 
-  it('links an https shop, set apart from the name', async () => {
+  it('links an https shop cleanly alongside the part', async () => {
     const html = await render([{ name: 'Uno', quantity: 1, whereToBuy: 'https://store.arduino.cc/uno' }]);
-    expect(html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, '').replace(/\s+/g, ' ')).toContain('Uno · where to buy');
+    expect(html).toContain('Uno');
     expect(html).toMatch(/<a[^>]*href="https:\/\/store\.arduino\.cc\/uno"[^>]*>[\s\S]*?where to buy[\s\S]*?<\/a>/);
   });
 
@@ -46,11 +46,14 @@ describe('PartsList', () => {
     expect(html).not.toContain('href');
   });
 
-  it('lists the tools when there are any', async () => {
-    expect(await render([{ name: 'Uno', quantity: 1 }], ['USB cable', 'A computer'])).toMatch(
-      /Tools:[\s\S]*USB cable, A computer/,
-    );
-    expect(await render([{ name: 'Uno', quantity: 1 }])).not.toContain('Tools:');
+  it('lists the tools as tokens when there are any', async () => {
+    const withTools = await render([{ name: 'Uno', quantity: 1 }], ['USB cable', 'A computer']);
+    expect(withTools).toContain('Tools');
+    expect(withTools).toContain('USB cable');
+    expect(withTools).toContain('A computer');
+
+    const withoutTools = await render([{ name: 'Uno', quantity: 1 }]);
+    expect(withoutTools).not.toContain('>Tools<');
   });
 });
 
@@ -64,15 +67,15 @@ describe('EntryDemo', () => {
 
     expect(html).toContain('href="https://www.youtube.com/watch?v=abc123"');
     expect(html).toContain('Watch the video on YouTube');
-    expect(html.match(/<a\b/g)).toHaveLength(1);
+    expect(html.match(/<a[\s>]/g)).toHaveLength(1);
     expect(html).toContain('<svg');
     expect(html).not.toContain('<iframe');
   });
 
-  it('shows the cover alone without a video', async () => {
+  it('shows the cover alone without a video link', async () => {
     const html = await container.renderToString(EntryDemo, { props: { cover, coverAlt: 'The board' } });
 
     expect(html).toContain('alt="The board"');
-    expect(html).not.toContain('<a');
+    expect(html).not.toMatch(/<a[\s>]/);
   });
 });

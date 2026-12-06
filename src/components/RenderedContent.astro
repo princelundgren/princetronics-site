@@ -1,6 +1,5 @@
 ---
 import { type CollectionEntry, render } from 'astro:content';
-import { mdxComponents } from './astryx/AstryxMdx';
 import AstryxHtmlWrapper from './AstryxHtmlWrapper.astro';
 
 interface Props {
@@ -9,15 +8,8 @@ interface Props {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const isMdx = entry.filePath?.endsWith('.mdx') ?? false;
 ---
 
-{
-  isMdx ? (
-    <Content components={mdxComponents} />
-  ) : (
-    <AstryxHtmlWrapper>
-      <Content />
-    </AstryxHtmlWrapper>
-  )
-}
+<AstryxHtmlWrapper>
+  <Content />
+</AstryxHtmlWrapper>

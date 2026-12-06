@@ -10,4 +10,4 @@ interface Props {
 const { parts, tools } = Astro.props;
 ---
 
-<AstryxPartsList parts={parts} tools={tools} />
+<AstryxPartsList client:visible parts={parts} tools={tools} />

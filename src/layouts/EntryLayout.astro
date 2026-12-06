@@ -2,6 +2,7 @@
 import { type CollectionEntry, getEntry } from 'astro:content';
 import { Heading } from '@astryxdesign/core/Heading';
 import { AstryxEntryFrame, type RelatedLink, type TagLink } from '../components/astryx/AstryxEntryFrame';
+import { AstryxHtml } from '../components/astryx/AstryxHtml';
 import { AstryxTheme } from '../components/astryx/AstryxTheme';
 import EntryDemo from '../components/EntryDemo.astro';
 import PartsList from '../components/PartsList.astro';
@@ -34,12 +35,17 @@ const relatedArticles = project
   : [];
 
 const links: RelatedLink[] = [
-  ...(project?.repoUrl ? [{ label: 'Source code', href: project.repoUrl }] : []),
-  ...relatedArticles.map((article) => ({ label: article.data.title, href: entryUrl('articles', article.id) })),
+  ...(project?.repoUrl ? [{ label: 'Source code', href: project.repoUrl, kind: 'source' as const }] : []),
+  ...relatedArticles.map((article) => ({
+    label: article.data.title,
+    href: entryUrl('articles', article.id),
+    kind: 'article' as const,
+  })),
 ];
 
 const tags: TagLink[] = data.tags.map((tag) => ({ label: tag, href: `/tag/${tagSlug(tag)}/` }));
-const guideBody = guide && splitAtFirstStep(await Astro.slots.render('default'));
+const rawBodyHtml = await Astro.slots.render('default');
+const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
 ---
 
 <BaseLayout
@@ -52,6 +58,11 @@ const guideBody = guide && splitAtFirstStep(await Astro.slots.render('default'))
   currentSection={section}
 >
   <AstryxEntryFrame
+    section={section}
+    area={project?.area}
+    isGuide={Boolean(guide)}
+    videoHref={project?.video}
+    repoUrl={project?.repoUrl}
     title={data.title}
     summary={data.summary}
     dateIso={data.publishDate.toISOString()}
@@ -66,15 +77,15 @@ const guideBody = guide && splitAtFirstStep(await Astro.slots.render('default'))
     {
       guide && guideBody ? (
         <>
-          <Fragment set:html={guideBody.intro} />
+          <AstryxHtml html={guideBody.intro} />
           <AstryxTheme>
             <Heading level={2} id="what-youll-need">What you’ll need</Heading>
           </AstryxTheme>
           <PartsList parts={guide.parts} tools={guide.tools} />
-          <Fragment set:html={guideBody.steps} />
+          <AstryxHtml html={guideBody.steps} />
         </>
       ) : (
-        <slot />
+        <AstryxHtml html={rawBodyHtml} />
       )
     }
 
