@@ -95,4 +95,14 @@ describe('project and article pages', () => {
       expect(html, path).toContain('astryx-text');
     }
   });
+
+  it('hydrates Astryx entry islands with client:idle (not client:visible) and omits the Inspect photo button', () => {
+    const html = page('projects/read-433mhz-codes/index.html');
+    for (const exp of ['AstryxPartsList', 'AstryxEarlierDiscussion', 'AstryxPageLightbox']) {
+      const island = html.match(new RegExp(`<astro-island\\b[^>]*component-export="${exp}"[^>]*>`));
+      expect(island?.[0], exp).toContain('client="idle"');
+    }
+    expect(html).not.toContain('component-export="AstryxEntryDemo"');
+    expect(html).not.toContain('Inspect photo');
+  });
 });
