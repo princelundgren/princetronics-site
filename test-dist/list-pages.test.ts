@@ -12,13 +12,13 @@ describe('home page', () => {
   it("opens with the site's name and the About page's summary", () => {
     const html = page('index.html');
     const h1Index = html.indexOf('>PrinceTronics</h1>');
-    const summaryIndex = html.indexOf('Who writes this site and why.');
+    const summaryIndex = html.indexOf('Who writes this site and why.', h1Index);
 
     expect(h1Index).toBeGreaterThan(-1);
     expect(summaryIndex).toBeGreaterThan(h1Index);
   });
 
-  it('shows each card as cover, kind and date, linked title, then summary', () => {
+  it('shows each card as cover, kind and date, title, then summary', () => {
     const [drone = '', article = ''] = cardsIn(page('index.html'));
 
     expect(drone.indexOf('<img')).toBeGreaterThan(-1);
@@ -27,11 +27,22 @@ describe('home page', () => {
     expect(textOf(article)).toMatch(/Article\s+Feb 2026\s+Pin your CI actions to commit SHAs\s+A tag can move under you/);
   });
 
-  it('gives each card exactly one link, its title', () => {
+  it('makes each card a single ClickableCard link', () => {
     for (const card of cardsIn(page('index.html'))) {
       expect(card.match(/<a\b/g)).toHaveLength(1);
-      expect(card).toMatch(/<h2[^>]*><a\b/);
+      expect(card).toContain('astryx-clickable-card');
     }
+  });
+
+  it('renders filter controls, topic links, and the follow RSS callout on the home page', () => {
+    const html = page('index.html');
+    const followIndex = html.indexOf('Follow along');
+    expect(html).toContain('aria-label="Filter entries"');
+    expect(html).toContain('href="/tag/arduino/"');
+    expect(followIndex).toBeGreaterThan(-1);
+    expect(html.indexOf('href="/rss.xml"', followIndex)).toBeGreaterThan(followIndex);
+    expect(html.indexOf('href="/follow/"', followIndex)).toBeGreaterThan(followIndex);
+    expect(html).toContain('Dark mode');
   });
 
   it('lists every published project and article, newest first, without drafts', () => {
