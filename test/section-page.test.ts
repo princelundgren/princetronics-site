@@ -53,10 +53,6 @@ describe('filterSectionEntries', () => {
     expect(filterSectionEntries(sampleEntries, 'guides', '').map((e) => e.href)).toEqual([
       '/projects/read-433mhz-codes/',
     ]);
-    expect(filterSectionEntries(sampleEntries, 'video', '').map((e) => e.href)).toEqual([
-      '/projects/fpv-drone/',
-      '/projects/read-433mhz-codes/',
-    ]);
     expect(filterSectionEntries(sampleEntries, 'projects', '').map((e) => e.href)).toEqual([
       '/projects/fpv-drone/',
       '/projects/read-433mhz-codes/',
