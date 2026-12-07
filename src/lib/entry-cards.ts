@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import type { AstryxEntryCardProps } from '../components/astryx/AstryxEntryCard';
 import { monthYear } from './dates';
 import { tagSlug } from './tags';
-import { entryUrl, type Section } from './urls';
+import { postUrl } from './urls';
 
 export interface TopicLink {
   label: string;
@@ -11,28 +11,25 @@ export interface TopicLink {
   count: number;
 }
 
-export type HomeFeedFilter = 'all' | 'projects' | 'guides' | 'articles';
-export type SectionFilter = 'all' | 'guides' | 'projects' | 'articles';
+export type HomeFeedFilter = 'all' | 'guides';
+export type SectionFilter = 'all' | 'guides';
 
-export async function toEntryCards(entries: CollectionEntry<Section>[]): Promise<AstryxEntryCardProps[]> {
+export async function toEntryCards(entries: CollectionEntry<'posts'>[]): Promise<AstryxEntryCardProps[]> {
   return Promise.all(
     entries.map(async (entry) => {
       const optimized = await getImage({ src: entry.data.cover, width: 640 });
-      const section = entry.collection;
-      const isProject = entry.collection === 'projects';
       return {
-        href: entryUrl(section, entry.id),
+        href: postUrl(entry.id),
         title: entry.data.title,
         summary: entry.data.summary,
-        section,
         dateIso: entry.data.publishDate.toISOString(),
         dateLabel: monthYear(entry.data.publishDate),
         coverSrc: optimized.src,
         coverWidth: typeof optimized.attributes.width === 'number' ? optimized.attributes.width : 640,
         coverHeight: typeof optimized.attributes.height === 'number' ? optimized.attributes.height : 400,
         coverAlt: entry.data.coverAlt,
-        isGuide: isProject ? Boolean(entry.data.guide) : false,
-        hasVideo: isProject ? Boolean(entry.data.video) : false,
+        isGuide: Boolean(entry.data.guide),
+        hasVideo: Boolean(entry.data.video),
       };
     }),
   );
@@ -58,9 +55,7 @@ export function topTopics(entries: ReadonlyArray<{ data: { tags: string[] } }>):
 
 export function filterHomeEntries(entries: AstryxEntryCardProps[], filter: HomeFeedFilter): AstryxEntryCardProps[] {
   if (filter === 'all') return entries.slice(1);
-  if (filter === 'projects') return entries.filter((entry) => entry.section === 'projects');
-  if (filter === 'guides') return entries.filter((entry) => entry.isGuide);
-  return entries.filter((entry) => entry.section === 'articles');
+  return entries.filter((entry) => entry.isGuide);
 }
 
 export function filterSectionEntries(
@@ -71,8 +66,6 @@ export function filterSectionEntries(
   const trimmed = query.trim().toLowerCase();
   return entries.filter((entry) => {
     if (filter === 'guides' && !entry.isGuide) return false;
-    if (filter === 'projects' && entry.section !== 'projects') return false;
-    if (filter === 'articles' && entry.section !== 'articles') return false;
     if (!trimmed) return true;
     return entry.title.toLowerCase().includes(trimmed) || entry.summary.toLowerCase().includes(trimmed);
   });

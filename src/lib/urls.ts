@@ -1,6 +1,4 @@
-export type Section = 'projects' | 'articles';
-
-/** The page URL of an entry: `/<section>/<id>/`. */
-export function entryUrl(section: Section, id: string): string {
-  return `/${section}/${id}/`;
+/** The page URL of a post: `/posts/<id>/`. */
+export function postUrl(id: string): string {
+  return `/posts/${id}/`;
 }

@@ -13,7 +13,7 @@ interface Props {
   image?: ImageMetadata;
   type?: 'website' | 'article';
   /** The navigation item to mark as the section this page belongs to. */
-  currentSection?: 'projects' | 'articles' | 'learning' | 'about';
+  currentSection?: 'posts' | 'learning' | 'about';
 }
 
 const { title, description, canonicalPath, showLearning, image, type = 'website', currentSection } = Astro.props;
@@ -23,8 +23,7 @@ const ogImage = image ? new URL((await getImage({ src: image, width: 1200 })).sr
 const pageTitle = canonicalPath === '/' ? title : `${title} · PrinceTronics`;
 
 const navItems: TopNavLinkItem[] = [
-  { label: 'Projects', href: '/projects/', isSelected: currentSection === 'projects' },
-  { label: 'Articles', href: '/articles/', isSelected: currentSection === 'articles' },
+  { label: 'Posts', href: '/posts/', isSelected: currentSection === 'posts' },
   ...(showLearning ? [{ label: 'Learning', href: '/learning/', isSelected: currentSection === 'learning' }] : []),
   { label: 'About', href: '/about/', isSelected: currentSection === 'about' },
 ];

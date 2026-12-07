@@ -2,13 +2,13 @@
 import { getEntry } from 'astro:content';
 import { AstryxHomePage } from '../components/astryx/AstryxHomePage';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { allPublishedEntries } from '../lib/entries';
+import { publishedPosts } from '../lib/entries';
 import { toEntryCards, topTopics } from '../lib/entry-cards';
 import { hasLearningEntries } from '../lib/navigation';
 
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('The home page needs pages/about.md: its summary is the line under the site name');
-const published = await allPublishedEntries();
+const published = await publishedPosts();
 const entries = await toEntryCards(published);
 const topics = topTopics(published);
 ---

@@ -55,7 +55,7 @@ published. Everything other sites already link to must keep working.
 | S3 + CloudFront + CloudFront Functions + Route 53, infra as code | Cheap, no servers. Astro's static redirects are meta-refresh pages with no status code, so the real 301s and the `/<path>/` → `index.html` lookup live in a CloudFront Function. |
 | `www.princetronics.com` stays canonical; apex redirects to `www` | That is how the site answers today, so existing links already point there. |
 | `www-static.princetronics.com` keeps serving `/wp-content/uploads/...` at the same paths | The WordPress pages load their images from this host, so other sites that embed them would break. The upload files, resized variants included, are copied to the same paths in S3 and answer 200 on both `www` and `www-static`. Any other path on `www-static` 301s to `www`. |
-| Pages under `/projects/<slug>/` and `/articles/<slug>/`; old root URLs 301 there | One consistent, permanent pattern. Old links keep working through the redirect. `/about/` stays at the root. |
+| Pages under `/posts/<slug>/`; old root URLs 301 there | One consistent, permanent pattern without splitting projects and articles into separate sections. Old links keep working through the redirect. `/about/` stays at the root. |
 | RSS at `/rss.xml`; old feed URLs 301 → `/rss.xml` | Clearer name; the 301 carries existing feed subscribers over. |
 | No email subscription; `/email-subscription/` 301 → `/follow/` | The old Subscribe2 form already looks broken (its shortcode shows as plain text). |
 | Comments feeds retired with 410 Gone | Their content is almost entirely spam. |
@@ -64,22 +64,22 @@ published. Everything other sites already link to must keep working.
 
 ## Content model
 
-Three collections, tag pages and three standalone pages. Pages look like the approved mockup
+Two collections (`posts`, `learning`), tag pages and three standalone pages. Pages look like the approved mockup
 (`mockups/project-pages.html`, kept next to this document; its text is invented), and *Look* says how.
 
-Every project and article starts the same way:
+Every post starts the same way:
 1. the title;
 2. one line under it, the entry's `summary`;
-3. for a project, the demo: with a `video`, an in-page `youtube-nocookie.com` embed player; otherwise its cover photo
-   (clickable for full-size lightbox). An article goes straight on; its cover still shows on its card
-   and in link previews;
+3. the demo: with a `video`, an in-page `youtube-nocookie.com` embed player; otherwise its cover photo
+   (clickable for full-size lightbox);
 4. one quiet line with the date, and the updated date when there is one.
 
-Then the body, which depends on the type. Tags close it, as links to their tag pages. There is no Why / How / Result
-block, no difficulty or time estimate, and no "← Projects" link above the title.
+Then the body. Tags close it, as links to their tag pages. There is no Why / How / Result
+block, no difficulty or time estimate, and no "← Posts" link above the title.
 
-- **projects** (`/projects/<slug>/`): `area: maker | software`, plus an optional `guide` block.
-  - **No `guide` block (showcase):** the story in the body, then links (source repo, related articles).
+- **posts** (`/posts/<slug>/`): optional `area: maker | software`, optional `repoUrl`, optional `video`, optional
+  `relatedPosts`, and an optional `guide` block.
+  - **No `guide` block:** the story or article in the body, then links (source repo, related posts).
   - **With a `guide` block:** an optional short intro, then *What you'll need*, then the steps.
     - Required guide fields: `parts[]` (name, quantity, optional approximate price, optional where to buy) and
       `tools[]`.
@@ -88,34 +88,32 @@ block, no difficulty or time estimate, and no "← Projects" link above the titl
     - The steps are the body's own `##` headings, unnumbered, with photos, wiring and copyable code. Troubleshooting
       and downloads sit in the step they belong to.
     - No "On this page" list *(my call: the approved page has none)*.
-  - Adding a guide to a showcase therefore never changes its URL. *(My call: one schema with an optional block, not
-    two kinds.)*
-- **articles** (`/articles/<slug>/`): best practices in software and cloud. Normal long-form posts.
+  - Adding a guide to a post therefore never changes its URL.
 - **learning** (`/learning/`): a data collection of recommended guides, open-source projects and courses (title, URL,
   type, topic, one-line why). Rendered as one page grouped by topic, not as posts.
 - **Tag pages** (`/tag/<tag>/`) list everything with that tag, as cards. Every published tag's page is served at that
   path; WordPress used the same one, so an old tag link whose slug is unchanged needs no redirect.
 - **Pages:** About (`/about/`), Follow (`/follow/`: the RSS link; email later if ever), and a 404 page.
-- **Every entry:** `publishDate`, `updatedDate?`, `draft`, `tags[]`, `cover`, `summary`, and `legacySlug?` for
+- **Every post:** `publishDate`, `updatedDate?`, `draft`, `tags[]`, `cover`, `summary`, and `legacySlug?` for
   migrated posts.
   - `summary` is the line under the title, the card's teaser, the RSS description and the link-preview text. It is
     Prince's own sentence: for a migrated post, the post's original opening sentence, which the body then doesn't
     repeat; where that sentence doesn't stand alone, a new one Prince approves.
-- **Each project also has:** `video?`, a YouTube watch URL. A migrated post's "Watch the video on YouTube" link moves
-  there from the body.
-- **Each project and article also has:** "Suggest a fix", old comments read-only (new comments later), and Open Graph /
+- **Optional post fields:** `video?` (a YouTube watch URL; a migrated post's "Watch the video on YouTube" link moves
+  there from the body), `area?`, `repoUrl?`, `relatedPosts?`, `guide?`.
+- **Every post also has:** "Suggest a fix", old comments read-only (new comments later), and Open Graph /
   Twitter link-preview metadata.
   - "Suggest a fix" and the old comments come after the tags *(my call)*.
   - "Suggest a fix" opens a pre-filled "Content fix" issue on the platform repo.
   - Old comments are rendered with `id="comment-<WordPress id>"`, so old `#comment-NNN` links still land on the right
     comment.
 
-**Navigation:** Projects · Articles · Learning · About. Learning appears in the navigation once it has entries *(my
+**Navigation:** Posts · Learning · About. Learning appears in the navigation once it has entries *(my
 call)*. The footer is in *Look*.
 
 **Home:** "PrinceTronics" as the page title, the About page's `summary` (its opening line) under it, then the newest
-projects and articles together as cards. The Projects, Articles and tag pages list theirs as the same cards. A card is
-the cover, "Project" or "Article" with the month and year, the title, and the `summary`.
+posts as cards. The Posts and tag pages list theirs as the same cards. A card is
+the cover, the month and year (plus optional `Guide`/`Video` tokens), the title, and the `summary`.
 
 ## Look
 
@@ -123,7 +121,7 @@ Built with Meta's Astryx design system (`@astryxdesign/core` + `@astryxdesign/th
 React integration (`@astrojs/react`), with no custom CSS rules or `:root` overrides (`src/styles/global.css` imports
 only `@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
 
-- **Navigation:** Astryx `TopNav` (`PrinceTronics` home link on the left; `Projects`, `Articles`, `Learning` when
+- **Navigation:** Astryx `TopNav` (`PrinceTronics` home link on the left; `Posts`, `Learning` when
   present, and `About` items), collapsing into a hydrated `MobileNav` drawer on compact viewports.
 - **Footer:** Astryx `Section` with top divider inside `AppShell`/`Layout`, showing "PrinceTronics" and the Follow, RSS
   and About links.
@@ -164,16 +162,16 @@ only `@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
   - WordPress internals → 410.
   - Author, date, search and pagination archives, and their query forms → `/`.
   - Any other extensionless path without a trailing slash → the same path with one.
-- **Posts** become projects or articles under their section, with their original `publishDate`. Content is converted
+- **Posts** live under `posts/` (`/posts/<slug>/`), with their original `publishDate`. Content is converted
   from the WordPress export to Markdown, internal links are rewritten to the new URLs, and images keep their
   `/wp-content/uploads/...` paths.
 - **Migrated posts meet the same schema as new ones; there is no looser legacy schema.** Each gets the required fields
   filled in during migration (an AI-assisted writing task per post; Prince reviews it). Prices are optional, since 2014
   prices are meaningless. Classification *(my call, Prince can change it)*:
-  - **Projects with a guide:** both 433 MHz receiver posts, Arduino Uno as USB-to-serial, Super Mario theme song,
+  - **Posts with a guide:** both 433 MHz receiver posts, Arduino Uno as USB-to-serial, Super Mario theme song,
     electronic dice, sound-sensitive lights, voice-controlled wireless switches, iBeacon with Raspberry Pi, and both
     LED-blinking posts.
-  - **Articles:** restoring an iPhone to factory default, and auto-downloading subtitles on macOS.
+  - **Posts without a guide:** restoring an iPhone to factory default, and auto-downloading subtitles on macOS.
 - **Comments.**
   1. Mark spam in WordPress (101,077 published comments, overwhelmingly link spam; real Q&A from 2014–2016 is mixed in).
      Use an automatic pass first (re-check with the anti-spam service, plus rules: link-only comments, known spam
@@ -231,12 +229,10 @@ only `@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
 
   ```
   <CONTENT_DIR>/
-    projects/<slug>.md|mdx         images beside it: projects/<slug>/...
-    articles/<slug>.md|mdx
+    posts/<slug>.md|mdx            images beside it: posts/<slug>/...
     learning.json                  array of learning entries, each with an `id`
     pages/about.md, pages/follow.md
-    comments/projects/<slug>.json  { "comments": Comment[] }, one file per entry that has old comments
-    comments/articles/<slug>.json
+    comments/posts/<slug>.json     { "comments": Comment[] }, one file per post that has old comments
     redirects.json                 the WordPress ids, terms and fixed paths the function maps
     public/                        served from the site root as-is (wp-content/uploads/..., favicon)
   ```

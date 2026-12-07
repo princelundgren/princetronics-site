@@ -5,12 +5,12 @@ import { isResponse, loadFunction, requestEvent } from '../../edge/simulate';
 const WWW = 'www.princetronics.com';
 const APEX = 'princetronics.com';
 const STATIC = 'www-static.princetronics.com';
-const NEW_POST = 'https://www.princetronics.com/projects/new-post/';
+const NEW_POST = 'https://www.princetronics.com/posts/new-post/';
 
 const template = readFileSync(new URL('../../edge/viewer-request.js', import.meta.url), 'utf8');
 const data = {
-  slugs: { 'old-post': '/projects/new-post/' },
-  ids: { p12: '/projects/new-post/', page3: '/about/' },
+  slugs: { 'old-post': '/posts/new-post/' },
+  ids: { p12: '/posts/new-post/', page3: '/about/' },
   attachments: { p12: [201, 202] },
   tags: ['c-plus-plus', 'arduino', 'rss-feed', 'embed'],
   terms: { 'tag/cplusplus': 'c-plus-plus' },
@@ -47,7 +47,7 @@ describe('the viewer-request template', () => {
 
 describe('viewer-request', () => {
   it('serves the index of a directory path', () => {
-    expectServed(WWW, '/projects/new-post/', '/projects/new-post/index.html');
+    expectServed(WWW, '/posts/new-post/', '/posts/new-post/index.html');
   });
 
   it('redirects an old slug and everything under it', () => {
@@ -94,7 +94,7 @@ describe('viewer-request', () => {
   });
 
   it('serves new pages whose slug ends in feed or embed', () => {
-    for (const uri of ['/tag/rss-feed/', '/tag/embed/', '/projects/news-feed/', '/articles/how-to-embed/']) {
+    for (const uri of ['/tag/rss-feed/', '/tag/embed/', '/posts/news-feed/', '/posts/how-to-embed/']) {
       expectServed(WWW, uri, `${uri}index.html`);
     }
   });

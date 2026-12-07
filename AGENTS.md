@@ -54,7 +54,7 @@ A CDK app with its own package (`cd infra && npm ci`). Synth reads the viewer-re
 
 ## Conventions
 
-- Lists of entries go through `publishedEntries()` in `src/lib/entries.ts`, never `getCollection` directly, so drafts
+- Lists of posts go through `publishedPosts()` in `src/lib/entries.ts`, never `getCollection` directly, so drafts
   stay out of production pages, tags, RSS and the sitemap.
 - Old comments are plain text: never `set:html`, never author links.
 - No third-party scripts or cookies, except privacy-enhanced `youtube-nocookie.com` embeds for project demo videos.

@@ -41,20 +41,15 @@ function entryFields<T extends z.ZodType>(image: ImageField<T>) {
   };
 }
 
-/** Project frontmatter, without `relatedArticles`, which needs Astro's `reference()` and is added in the content config. */
-export function makeProjectSchema<T extends z.ZodType>(image: ImageField<T>) {
+/** Post frontmatter, without `relatedPosts`, which needs Astro's `reference()` and is added in the content config. */
+export function makePostSchema<T extends z.ZodType>(image: ImageField<T>) {
   return z.object({
     ...entryFields(image),
-    area: z.enum(['maker', 'software']),
+    area: z.enum(['maker', 'software']).optional(),
     repoUrl: z.httpUrl().optional(),
     video: videoSchema.optional(),
     guide: guideSchema.optional(),
   });
-}
-
-/** Article frontmatter. */
-export function makeArticleSchema<T extends z.ZodType>(image: ImageField<T>) {
-  return z.object(entryFields(image));
 }
 
 /** One entry of `learning.json`. */

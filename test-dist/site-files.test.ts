@@ -12,9 +12,9 @@ describe('RSS feed', () => {
     expect(feed).toMatch(/^<\?xml[^>]*\?><rss[\s\S]*<\/rss>$/);
     const links = [...feed.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)].map(([, link]) => link);
     expect(links).toEqual([
-      'https://www.princetronics.com/projects/fpv-drone/',
-      'https://www.princetronics.com/articles/pin-your-ci-actions/',
-      'https://www.princetronics.com/projects/read-433mhz-codes/',
+      'https://www.princetronics.com/posts/fpv-drone/',
+      'https://www.princetronics.com/posts/pin-your-ci-actions/',
+      'https://www.princetronics.com/posts/read-433mhz-codes/',
     ]);
   });
 
@@ -38,7 +38,7 @@ describe('fonts', () => {
 describe('draft files', () => {
   it('are not copied into the build, not even unlinked', () => {
     const digest = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
-    const draftFolder = 'fixtures/content/projects/draft-robot';
+    const draftFolder = 'fixtures/content/posts/draft-robot';
     const draftDigests = readdirSync(draftFolder).map((file) => digest(`${draftFolder}/${file}`));
     const builtDigests = readdirSync('dist', { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())

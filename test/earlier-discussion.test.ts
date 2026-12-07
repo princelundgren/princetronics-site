@@ -7,7 +7,7 @@ import { createReactContainer } from './astro-container';
 
 // The fixture holds a thread, an orphaned reply, and a comment with <script>, <a href> and a code fence.
 const { comments } = commentFileSchema.parse(
-  JSON.parse(readFileSync('fixtures/content/comments/projects/read-433mhz-codes.json', 'utf8')),
+  JSON.parse(readFileSync('fixtures/content/comments/posts/read-433mhz-codes.json', 'utf8')),
 );
 
 describe('EarlierDiscussion', () => {

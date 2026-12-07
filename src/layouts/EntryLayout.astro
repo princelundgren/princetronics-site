@@ -13,35 +13,30 @@ import { suggestFixUrl } from '../lib/fix-link';
 import { splitAtFirstStep } from '../lib/guide-body';
 import { hasLearningEntries } from '../lib/navigation';
 import { tagSlug } from '../lib/tags';
-import { entryUrl, type Section } from '../lib/urls';
+import { postUrl } from '../lib/urls';
 import { youtubeEmbedUrl } from '../lib/youtube';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
-  entry: CollectionEntry<Section>;
-  section: Section;
+  entry: CollectionEntry<'posts'>;
 }
 
-const { entry, section } = Astro.props;
+const { entry } = Astro.props;
 const { data } = entry;
-const project = entry.collection === 'projects' ? entry.data : undefined;
-const guide = project?.guide;
-const path = entryUrl(section, entry.id);
+const guide = data.guide;
+const path = postUrl(entry.id);
 const pageUrl = new URL(path, import.meta.env.SITE).href;
 
-const relatedArticles = project
-  ? (await Promise.all(project.relatedArticles.map((ref) => getEntry(ref)))).filter(
-      (article): article is CollectionEntry<'articles'> =>
-        article !== undefined && isPublished(article, import.meta.env.PROD),
-    )
-  : [];
+const relatedPosts = (await Promise.all(data.relatedPosts.map((ref) => getEntry(ref)))).filter(
+  (post): post is CollectionEntry<'posts'> => post !== undefined && isPublished(post, import.meta.env.PROD),
+);
 
 const links: RelatedLink[] = [
-  ...(project?.repoUrl ? [{ label: 'Source code', href: project.repoUrl, kind: 'source' as const }] : []),
-  ...relatedArticles.map((article) => ({
-    label: article.data.title,
-    href: entryUrl('articles', article.id),
-    kind: 'article' as const,
+  ...(data.repoUrl ? [{ label: 'Source code', href: data.repoUrl, kind: 'source' as const }] : []),
+  ...relatedPosts.map((post) => ({
+    label: post.data.title,
+    href: postUrl(post.id),
+    kind: 'post' as const,
   })),
 ];
 
@@ -57,14 +52,13 @@ const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
   canonicalPath={path}
   type="article"
   showLearning={await hasLearningEntries()}
-  currentSection={section}
+  currentSection="posts"
 >
   <AstryxEntryFrame
-    section={section}
-    area={project?.area}
+    area={data.area}
     isGuide={Boolean(guide)}
-    hasVideo={Boolean(project?.video && youtubeEmbedUrl(project.video))}
-    repoUrl={project?.repoUrl}
+    hasVideo={Boolean(data.video && youtubeEmbedUrl(data.video))}
+    repoUrl={data.repoUrl}
     title={data.title}
     summary={data.summary}
     dateIso={data.publishDate.toISOString()}
@@ -74,7 +68,7 @@ const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
     tags={tags}
     suggestFixHref={suggestFixUrl(pageUrl, data.title)}
   >
-    {project && <EntryDemo slot="demo" cover={project.cover} coverAlt={project.coverAlt} video={project.video} />}
+    <EntryDemo slot="demo" cover={data.cover} coverAlt={data.coverAlt} video={data.video} />
 
     {
       guide && guideBody ? (

@@ -10,7 +10,6 @@ export interface AstryxEntryCardProps {
   href: string;
   title: string;
   summary: string;
-  section: 'projects' | 'articles';
   dateIso: string;
   dateLabel: string;
   coverSrc: string;
@@ -27,7 +26,6 @@ export function AstryxEntryCard({
   href,
   title,
   summary,
-  section,
   dateIso,
   dateLabel,
   coverSrc,
@@ -39,7 +37,6 @@ export function AstryxEntryCard({
   isFeatured = false,
   headingLevel = 2,
 }: AstryxEntryCardProps) {
-  const kind = section === 'projects' ? 'Project' : 'Article';
   return (
     <article data-entry-card="true">
       <ClickableCard
@@ -64,7 +61,6 @@ export function AstryxEntryCard({
           <VStack gap={2}>
             <HStack gap={2} align="center" wrap="wrap">
               {isFeatured && <Token label="Latest" size="sm" color="blue" />}
-              <Token label={kind} size="sm" color={section === 'projects' ? 'blue' : 'gray'} />
               <Text as="p" type="supporting" color="secondary">
                 <time dateTime={dateIso}>{dateLabel}</time>
               </Text>

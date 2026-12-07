@@ -5,13 +5,12 @@ import { parse } from 'yaml';
 import { resolveContentDir } from '../src/lib/content-dir';
 import { redirectDataSchema, type RedirectData } from '../src/lib/redirect-data';
 import { collectTags, tagSlug } from '../src/lib/tags';
-import { entryUrl, type Section } from '../src/lib/urls';
+import { postUrl } from '../src/lib/urls';
 
 const MAX_BYTES = 10_240;
-const RESERVED_SLUGS = ['projects', 'articles', 'tag', 'learning', 'about', 'follow', 'rss.xml', 'wp-content', '_astro'];
+const RESERVED_SLUGS = ['posts', 'tag', 'learning', 'about', 'follow', 'rss.xml', 'wp-content', '_astro'];
 /** Reserved slugs that are single pages: the site builds nothing under them, so a path below one may redirect. */
 const LEAF_PAGES = ['about', 'follow'];
-const SECTIONS: Section[] = ['projects', 'articles'];
 
 type PublishedEntry = { url: string; legacySlug?: string; tags: string[]; file: string };
 type FunctionData = {
@@ -30,19 +29,17 @@ function frontMatter(file: string): Record<string, unknown> {
 }
 
 function readPublishedEntries(contentDir: string): PublishedEntry[] {
-  return SECTIONS.flatMap((section) => {
-    const dir = join(contentDir, section);
-    return readdirSync(dir)
-      .filter((name) => /\.mdx?$/.test(name))
-      .map((name) => ({ name, file: join(dir, name), data: frontMatter(join(dir, name)) }))
-      .filter(({ data }) => data.draft !== true)
-      .map(({ name, file, data }) => ({
-        url: entryUrl(section, name.replace(/\.mdx?$/, '')),
-        legacySlug: typeof data.legacySlug === 'string' ? data.legacySlug : undefined,
-        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-        file,
-      }));
-  });
+  const dir = join(contentDir, 'posts');
+  return readdirSync(dir)
+    .filter((name) => /\.mdx?$/.test(name))
+    .map((name) => ({ name, file: join(dir, name), data: frontMatter(join(dir, name)) }))
+    .filter(({ data }) => data.draft !== true)
+    .map(({ name, file, data }) => ({
+      url: postUrl(name.replace(/\.mdx?$/, '')),
+      legacySlug: typeof data.legacySlug === 'string' ? data.legacySlug : undefined,
+      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+      file,
+    }));
 }
 
 function readRedirectData(contentDir: string): RedirectData {

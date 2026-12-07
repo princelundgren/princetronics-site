@@ -1,9 +1,9 @@
 import rss from '@astrojs/rss';
-import { allPublishedEntries } from '../lib/entries';
-import { entryUrl } from '../lib/urls';
+import { publishedPosts } from '../lib/entries';
+import { postUrl } from '../lib/urls';
 
 export async function GET() {
-  const entries = await allPublishedEntries();
+  const entries = await publishedPosts();
   return rss({
     title: 'PrinceTronics',
     description: 'Maker build guides and software projects, with the code and the lessons learned.',
@@ -12,7 +12,7 @@ export async function GET() {
       title: entry.data.title,
       description: entry.data.summary,
       pubDate: entry.data.publishDate,
-      link: entryUrl(entry.collection, entry.id),
+      link: postUrl(entry.id),
     })),
   });
 }

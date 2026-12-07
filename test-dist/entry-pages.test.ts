@@ -5,9 +5,9 @@ import { contrastRatio } from '../src/lib/contrast';
 // Runs against dist/ from the production build that `npm run test:dist` makes first.
 const page = (path: string) => readFileSync(`dist/${path}`, 'utf8');
 
-describe('project and article pages', () => {
+describe('post pages', () => {
   it('renders a guide in the page order: start, intro, parts, steps, tags, Suggest a fix', () => {
-    const html = page('projects/read-433mhz-codes/index.html');
+    const html = page('posts/read-433mhz-codes/index.html');
     const order = [
       '<h1',
       'data-entry-summary="true"',
@@ -24,11 +24,11 @@ describe('project and article pages', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it('has none of the removed blocks and embeds project videos in-page', () => {
-    const guideHtml = page('projects/read-433mhz-codes/index.html');
-    const articleHtml = page('articles/pin-your-ci-actions/index.html');
-    for (const html of [guideHtml, articleHtml]) {
-      for (const removed of ['aria-label="On this page"', 'class="why-how-result"', '← Projects', '← Articles']) {
+  it('has none of the removed blocks and embeds post videos in-page', () => {
+    const guideHtml = page('posts/read-433mhz-codes/index.html');
+    const plainHtml = page('posts/pin-your-ci-actions/index.html');
+    for (const html of [guideHtml, plainHtml]) {
+      for (const removed of ['aria-label="On this page"', 'class="why-how-result"', '← Posts', '← Projects', '← Articles']) {
         expect(html, removed).not.toContain(removed);
       }
     }
@@ -36,11 +36,11 @@ describe('project and article pages', () => {
     expect(guideHtml).not.toContain('Watch the video on YouTube');
     expect(guideHtml).not.toContain('Parts &amp; tools');
     expect(guideHtml).not.toContain('href="#what-youll-need"');
-    expect(articleHtml).not.toContain('<iframe');
+    expect(plainHtml).not.toContain('<iframe');
   });
 
   it('colours every token of a code block at 4.5:1 or more on its background', () => {
-    for (const path of ['projects/read-433mhz-codes/index.html', 'articles/pin-your-ci-actions/index.html']) {
+    for (const path of ['posts/read-433mhz-codes/index.html', 'posts/pin-your-ci-actions/index.html']) {
       const block = page(path).match(/<pre[^>]*background-color:[\s\S]*?<\/pre>/)?.[0] ?? '';
       const background = block.match(/background-color:(#[0-9a-f]{6})/i)?.[1] ?? '';
       const colours = new Set([...block.matchAll(/(?<!-)color:(#[0-9a-f]{6})/gi)].map(([, colour]) => colour));
@@ -54,48 +54,48 @@ describe('project and article pages', () => {
     }
   });
 
-  it('shows an article without a demo', () => {
-    expect(page('articles/pin-your-ci-actions/index.html')).not.toContain('data-entry-demo="true"');
+  it('renders a cover demo on every post', () => {
+    expect(page('posts/pin-your-ci-actions/index.html')).toContain('data-entry-demo="true"');
   });
 
   it("links an entry's tags to their /tag/ pages", () => {
-    const tags = page('projects/fpv-drone/index.html').match(/data-entry-tags="true"[\s\S]*?Suggest a fix/)?.[0] ?? '';
+    const tags = page('posts/fpv-drone/index.html').match(/data-entry-tags="true"[\s\S]*?Suggest a fix/)?.[0] ?? '';
     expect(tags).toContain('href="/tag/arduino/"');
     expect(tags).toContain('href="/tag/drones/"');
   });
 
   it('shows the publish month and the updated year as one date', () => {
-    expect(page('projects/read-433mhz-codes/index.html')).toMatch(
+    expect(page('posts/read-433mhz-codes/index.html')).toMatch(
       /data-entry-date="true"[^>]*><time[^>]*>Jun 2014<\/time>, updated 2026<\/p>/,
     );
   });
 
   it('shows old comments under the entry they belong to, and only there', () => {
-    expect(page('projects/read-433mhz-codes/index.html')).toContain('id="comment-101"');
-    expect(page('projects/fpv-drone/index.html')).not.toContain('Earlier discussion');
+    expect(page('posts/read-433mhz-codes/index.html')).toContain('id="comment-101"');
+    expect(page('posts/fpv-drone/index.html')).not.toContain('Earlier discussion');
   });
 
-  it('links a project to its source code and its related articles', () => {
-    const links = page('projects/fpv-drone/index.html').match(/data-entry-links="true"[\s\S]*?data-entry-tags="true"/)?.[0] ?? '';
+  it('links a post to its source code and its related posts', () => {
+    const links = page('posts/fpv-drone/index.html').match(/data-entry-links="true"[\s\S]*?data-entry-tags="true"/)?.[0] ?? '';
 
     expect(links).toContain('href="https://github.com/example/fpv-drone-config"');
-    expect(links).toContain('href="/articles/pin-your-ci-actions/"');
+    expect(links).toContain('href="/posts/pin-your-ci-actions/"');
   });
 
-  it('renders a showcase project without a parts list', () => {
-    expect(page('projects/fpv-drone/index.html')).not.toContain('data-parts-list="true"');
+  it('renders a non-guide post without a parts list', () => {
+    expect(page('posts/fpv-drone/index.html')).not.toContain('data-parts-list="true"');
   });
 
-  it('renders the article', () => {
-    expect(existsSync('dist/articles/pin-your-ci-actions/index.html')).toBe(true);
+  it('renders posts without a guide or area', () => {
+    expect(existsSync('dist/posts/pin-your-ci-actions/index.html')).toBe(true);
   });
 
   it('builds no page for a draft', () => {
-    expect(existsSync('dist/projects/draft-robot/index.html')).toBe(false);
+    expect(existsSync('dist/posts/draft-robot/index.html')).toBe(false);
   });
 
-  it('applies Astryx typography to rendered Markdown pages and articles', () => {
-    for (const path of ['about/index.html', 'articles/pin-your-ci-actions/index.html']) {
+  it('applies Astryx typography to rendered Markdown pages and posts', () => {
+    for (const path of ['about/index.html', 'posts/pin-your-ci-actions/index.html']) {
       const html = page(path);
       expect(html, path).not.toMatch(/<p>/);
       expect(html, path).toContain('astryx-text');
@@ -103,7 +103,7 @@ describe('project and article pages', () => {
   });
 
   it('hydrates Astryx entry islands with client:idle (not client:visible) and omits the Inspect photo button', () => {
-    const html = page('projects/read-433mhz-codes/index.html');
+    const html = page('posts/read-433mhz-codes/index.html');
     for (const exp of ['AstryxPartsList', 'AstryxEarlierDiscussion', 'AstryxPageLightbox']) {
       const island = html.match(new RegExp(`<astro-island\\b[^>]*component-export="${exp}"[^>]*>`));
       expect(island?.[0], exp).toContain('client="idle"');

@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 import { checkCommentFilesHaveEntries } from './lib/comment-files';
 import { resolveContentDir } from './lib/content-dir';
 import { withoutDrafts } from './lib/without-drafts';
-import { commentFileSchema, learningSchema, makeArticleSchema, makeProjectSchema, pageSchema } from './lib/schemas';
+import { commentFileSchema, learningSchema, makePostSchema, pageSchema } from './lib/schemas';
 
 const contentDir = resolveContentDir(process.env, process.cwd());
 checkCommentFilesHaveEntries(contentDir);
@@ -15,17 +15,12 @@ const entriesIn = (folder: string): Loader => {
   return import.meta.env.PROD ? withoutDrafts(loader) : loader;
 };
 
-const projects = defineCollection({
-  loader: entriesIn('projects'),
+const posts = defineCollection({
+  loader: entriesIn('posts'),
   schema: ({ image }) =>
-    makeProjectSchema(image).extend({
-      relatedArticles: z.array(reference('articles')).default([]),
+    makePostSchema(image).extend({
+      relatedPosts: z.array(reference('posts')).default([]),
     }),
-});
-
-const articles = defineCollection({
-  loader: entriesIn('articles'),
-  schema: ({ image }) => makeArticleSchema(image),
 });
 
 const learning = defineCollection({
@@ -43,4 +38,4 @@ const comments = defineCollection({
   schema: commentFileSchema,
 });
 
-export const collections = { projects, articles, learning, pages, comments };
+export const collections = { posts, learning, pages, comments };

@@ -30,9 +30,7 @@ export function AstryxHomePage({ summary, entries, topics }: AstryxHomePageProps
   const [mode] = useThemeMode();
 
   const [featured, ...restEntries] = entries;
-  const projectCount = entries.filter((entry) => entry.section === 'projects').length;
-  const articleCount = entries.filter((entry) => entry.section === 'articles').length;
-  const hasGuides = entries.some((entry) => entry.isGuide);
+  const hasGuides = entries.some((entry) => entry.isGuide) && entries.some((entry) => !entry.isGuide);
   const videoShowcase = entries.length >= 6 ? entries.filter((entry) => entry.hasVideo) : [];
   const filteredEntries = filterHomeEntries(entries, filter);
 
@@ -53,8 +51,8 @@ export function AstryxHomePage({ summary, entries, topics }: AstryxHomePageProps
                     </Text>
                   </VStack>
                   <HStack gap={3} wrap="wrap">
-                    <Button label="Browse projects" href="/projects/" variant="primary" size="md" />
-                    <Button label="Read articles" href="/articles/" variant="secondary" size="md" />
+                    <Button label="Browse posts" href="/posts/" variant="primary" size="md" />
+                    <Button label="About" href="/about/" variant="secondary" size="md" />
                   </HStack>
                 </VStack>
 
@@ -70,9 +68,9 @@ export function AstryxHomePage({ summary, entries, topics }: AstryxHomePageProps
               <VStack gap={4} paddingBlock={8} paddingInline={4}>
                 <HStack justify="between" align="center" wrap="wrap" gap={3}>
                   <Heading level={2}>Video demos</Heading>
-                  <Button label="All projects" href="/projects/" variant="ghost" size="sm" />
+                  <Button label="All posts" href="/posts/" variant="ghost" size="sm" />
                 </HStack>
-                <Carousel aria-label="Video demo projects" gap={4} hasButtons hasEdgeFade hasSnap>
+                <Carousel aria-label="Video demo posts" gap={4} hasButtons hasEdgeFade hasSnap>
                   {videoShowcase.map((entry) => (
                     <VStack key={entry.href} width={320}>
                       <AstryxEntryCard {...entry} headingLevel={3} />
@@ -89,18 +87,18 @@ export function AstryxHomePage({ summary, entries, topics }: AstryxHomePageProps
             <Layout height="auto" contentWidth={1040}>
               <VStack gap={5} paddingBlock={8} paddingInline={4}>
                 <HStack justify="between" align="center" wrap="wrap" gap={4}>
-                  <Heading level={2}>Explore projects &amp; articles</Heading>
-                  <SegmentedControl
-                    label="Filter entries"
-                    value={filter}
-                    onChange={(value) => setFilter(value as HomeFeedFilter)}
-                    size="sm"
-                  >
-                    <SegmentedControlItem value="all" label="All" />
-                    {projectCount > 0 && <SegmentedControlItem value="projects" label="Projects" />}
-                    {hasGuides && <SegmentedControlItem value="guides" label="Guides" />}
-                    {articleCount > 0 && <SegmentedControlItem value="articles" label="Articles" />}
-                  </SegmentedControl>
+                  <Heading level={2}>Explore posts</Heading>
+                  {hasGuides && (
+                    <SegmentedControl
+                      label="Filter entries"
+                      value={filter}
+                      onChange={(value) => setFilter(value as HomeFeedFilter)}
+                      size="sm"
+                    >
+                      <SegmentedControlItem value="all" label="All" />
+                      <SegmentedControlItem value="guides" label="Guides" />
+                    </SegmentedControl>
+                  )}
                 </HStack>
 
                 {topics.length > 0 &&

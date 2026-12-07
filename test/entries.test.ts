@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { byNewest, isPublished } from '../src/lib/entries';
-import { entryUrl } from '../src/lib/urls';
+import { postUrl } from '../src/lib/urls';
 
-describe('entryUrl', () => {
-  it('puts an entry under its section with a trailing slash', () => {
-    expect(entryUrl('projects', 'fpv-drone')).toBe('/projects/fpv-drone/');
-    expect(entryUrl('articles', 'pin-your-ci-actions')).toBe('/articles/pin-your-ci-actions/');
+describe('postUrl', () => {
+  it('puts a post under /posts/ with a trailing slash', () => {
+    expect(postUrl('fpv-drone')).toBe('/posts/fpv-drone/');
+    expect(postUrl('pin-your-ci-actions')).toBe('/posts/pin-your-ci-actions/');
   });
 });
 
