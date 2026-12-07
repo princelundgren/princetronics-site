@@ -42,7 +42,7 @@ describe('buildFunctionCode', () => {
 
   it("redirects an entry's legacy slug and its WordPress ids to the entry", () => {
     const code = buildFunctionCode(fixtures, template);
-    const entry = 'https://www.princetronics.com/projects/read-433mhz-codes/';
+    const entry = 'https://www.princetronics.com/posts/read-433mhz-codes/';
     expect(locationOf(code, '/read-433mhz-codes-with-arduino/')).toBe(entry);
     expect(locationOf(code, '/', { p: '101' })).toBe(entry);
     expect(locationOf(code, '/', { attachment_id: '201' })).toBe(entry);
@@ -67,7 +67,7 @@ describe('buildFunctionCode', () => {
 
   it("serves a published tag's page even when WordPress used its slug for another tag", () => {
     const dir = contentCopy();
-    const article = join(dir, 'articles/pin-your-ci-actions.md');
+    const article = join(dir, 'posts/pin-your-ci-actions.md');
     writeFileSync(article, readFileSync(article, 'utf8').replace('tags: [CI, Security]', 'tags: [CI, Security, C, C++]'));
     editRedirects(dir, (data) => {
       data.terms['tag/c'] = 'C++';
@@ -87,13 +87,13 @@ describe('buildFunctionCode', () => {
 
   it('fails on two entries with one legacy slug', () => {
     const dir = contentCopy();
-    addFrontMatter(join(dir, 'projects/fpv-drone.mdx'), 'legacySlug: read-433mhz-codes-with-arduino');
+    addFrontMatter(join(dir, 'posts/fpv-drone.mdx'), 'legacySlug: read-433mhz-codes-with-arduino');
     expect(() => buildFunctionCode(dir, template)).toThrow(/read-433mhz-codes-with-arduino/);
   });
 
   it('fails on a legacy slug that would shadow a section', () => {
     const dir = contentCopy();
-    addFrontMatter(join(dir, 'articles/pin-your-ci-actions.md'), 'legacySlug: tag');
+    addFrontMatter(join(dir, 'posts/pin-your-ci-actions.md'), 'legacySlug: tag');
     expect(() => buildFunctionCode(dir, template)).toThrow(/"tag"/);
   });
 
@@ -106,10 +106,10 @@ describe('buildFunctionCode', () => {
   });
 
   for (const [name, paths, named] of [
-    ['shadows a section', { '/projects/': '/follow/' }, /\/projects\//],
+    ['shadows a section', { '/posts/': '/follow/' }, /\/posts\//],
     ['shadows the whole site', { '/': '/follow/' }, /"\/"/],
     ['shadows the About page', { '/about/': '/follow/' }, /"\/about\/"/],
-    ['shadows a page in a section', { '/projects/x/': '/follow/' }, /\/projects\/x\//],
+    ['shadows a page in a section', { '/posts/x/': '/follow/' }, /\/posts\/x\//],
     ['points at another redirected path', { '/a/': '/b/', '/b/': '/follow/' }, /\/b\//],
     ['points under itself', { '/a/': '/a/b/' }, /\/a\/b\//],
   ] as const) {
@@ -149,7 +149,7 @@ describe('buildFunctionCode', () => {
       posts[String(1000 + post)] = slug;
       const tags = termNames.filter((_, i) => i % 12 === post);
       writeFileSync(
-        join(dir, 'projects', `${pad(`new-post-${post}-`, 32)}.md`),
+        join(dir, 'posts', `${pad(`new-post-${post}-`, 32)}.md`),
         `---
 title: Post ${post}
 legacySlug: ${slug}
@@ -167,7 +167,7 @@ Body
     });
     const code = buildFunctionCode(dir, template);
     expect(Buffer.byteLength(code, 'utf8')).toBeLessThanOrEqual(10_240);
-    expect(locationOf(code, '/', { attachment_id: '5062' })).toMatch(/\/projects\/new-post-2-x+\/$/);
+    expect(locationOf(code, '/', { attachment_id: '5062' })).toMatch(/\/posts\/new-post-2-x+\/$/);
     expect(locationOf(code, `/category/wp-${termNames[0]}/`)).toBe(`https://www.princetronics.com/tag/${termNames[0]}/`);
     expect(locationOf(code, `/tag/${termNames[1]}/`)).toBeUndefined();
   });

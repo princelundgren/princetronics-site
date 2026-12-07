@@ -11,13 +11,12 @@ import { Section } from '@astryxdesign/core/Section';
 import { Text } from '@astryxdesign/core/Text';
 import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
-import type { Section as ContentSection } from '../../lib/urls';
 import { AstryxTheme } from './AstryxTheme';
 
 export interface RelatedLink {
   label: string;
   href: string;
-  kind?: 'source' | 'article';
+  kind?: 'source' | 'post';
 }
 
 export interface TagLink {
@@ -26,7 +25,6 @@ export interface TagLink {
 }
 
 export interface AstryxEntryFrameProps {
-  section: ContentSection;
   area?: 'maker' | 'software';
   isGuide?: boolean;
   hasVideo?: boolean;
@@ -45,7 +43,6 @@ export interface AstryxEntryFrameProps {
 }
 
 export function AstryxEntryFrame({
-  section,
   area,
   isGuide,
   hasVideo,
@@ -62,8 +59,8 @@ export function AstryxEntryFrame({
   discussion,
   children,
 }: AstryxEntryFrameProps) {
-  const sectionLabel = section === 'projects' ? 'Project' : 'Article';
   const areaLabel = area === 'maker' ? 'Maker' : area === 'software' ? 'Software' : undefined;
+  const hasBadges = Boolean(areaLabel || isGuide || hasVideo);
   const headerWidth = demo ? 920 : 760;
 
   return (
@@ -74,12 +71,13 @@ export function AstryxEntryFrame({
             <Layout height="auto" contentWidth={headerWidth}>
               <VStack gap={5} paddingBlock={8} paddingInline={4}>
                 <VStack gap={3}>
-                  <HStack gap={2} wrap="wrap" align="center">
-                    <Token label={sectionLabel} size="sm" color="default" />
-                    {areaLabel && <Token label={areaLabel} size="sm" color="gray" />}
-                    {isGuide && <Token label="Guide" size="sm" color="blue" />}
-                    {hasVideo && <Token label="Video" size="sm" color="teal" />}
-                  </HStack>
+                  {hasBadges && (
+                    <HStack gap={2} wrap="wrap" align="center">
+                      {areaLabel && <Token label={areaLabel} size="sm" color="gray" />}
+                      {isGuide && <Token label="Guide" size="sm" color="blue" />}
+                      {hasVideo && <Token label="Video" size="sm" color="teal" />}
+                    </HStack>
+                  )}
                   <Heading level={1} type="display-2" textWrap="balance">
                     {title}
                   </Heading>
@@ -131,7 +129,7 @@ export function AstryxEntryFrame({
                           <HStack justify="between" align="center" gap={3}>
                             <VStack gap={1}>
                               <Text type="supporting" color="secondary">
-                                {link.kind === 'source' ? 'Repository' : 'Related article'}
+                                {link.kind === 'source' ? 'Repository' : 'Related post'}
                               </Text>
                               <Text weight="semibold" textWrap="balance">
                                 {link.label}

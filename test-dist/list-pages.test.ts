@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 // Runs against dist/ from the production build that `npm run test:dist` makes first.
 const page = (path: string) => readFileSync(`dist/${path}`, 'utf8');
-const linkedEntries = (html: string) => [...html.matchAll(/href="\/(projects|articles)\/([^/"]+)\/"/g)].map(([, , id]) => id);
+const linkedEntries = (html: string) => [...html.matchAll(/href="\/posts\/([^/"]+)\/"/g)].map(([, id]) => id);
 
 const cardsIn = (html: string) => html.match(/<article data-entry-card="true"[\s\S]*?<\/article>/g) ?? [];
 const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -18,13 +18,13 @@ describe('home page', () => {
     expect(summaryIndex).toBeGreaterThan(h1Index);
   });
 
-  it('shows each card as cover, kind and date, title, then summary', () => {
-    const [drone = '', article = ''] = cardsIn(page('index.html'));
+  it('shows each card as cover, date, title, then summary', () => {
+    const [drone = '', ciPost = ''] = cardsIn(page('index.html'));
 
     expect(drone.indexOf('<img')).toBeGreaterThan(-1);
-    expect(drone.indexOf('<img')).toBeLessThan(drone.indexOf('Project'));
-    expect(textOf(drone)).toMatch(/Project\s+Mar 2026\s+A 3-inch FPV drone\s+A small, quiet/);
-    expect(textOf(article)).toMatch(/Article\s+Feb 2026\s+Pin your CI actions to commit SHAs\s+A tag can move under you/);
+    expect(drone.indexOf('<img')).toBeLessThan(drone.indexOf('Mar 2026'));
+    expect(textOf(drone)).toMatch(/Mar 2026\s+A 3-inch FPV drone\s+A small, quiet/);
+    expect(textOf(ciPost)).toMatch(/Feb 2026\s+Pin your CI actions to commit SHAs\s+A tag can move under you/);
   });
 
   it('makes each card a single ClickableCard link', () => {
@@ -45,7 +45,7 @@ describe('home page', () => {
     expect(html).toContain('Dark mode');
   });
 
-  it('lists every published project and article, newest first, without drafts', () => {
+  it('lists every published post, newest first, without drafts', () => {
     expect(linkedEntries(page('index.html'))).toEqual(['fpv-drone', 'pin-your-ci-actions', 'read-433mhz-codes']);
   });
 
@@ -54,24 +54,23 @@ describe('home page', () => {
   });
 });
 
-describe('section pages', () => {
-  it('lists only their own section', () => {
-    expect(linkedEntries(page('projects/index.html'))).toEqual(['fpv-drone', 'read-433mhz-codes']);
-    expect(linkedEntries(page('articles/index.html'))).toEqual(['pin-your-ci-actions']);
+describe('posts page', () => {
+  it('lists every published post, newest first', () => {
+    expect(linkedEntries(page('posts/index.html'))).toEqual(['fpv-drone', 'pin-your-ci-actions', 'read-433mhz-codes']);
   });
 
-  it('hydrates AstryxSectionPage with client:idle and toggles toolbar by entry count', () => {
-    const projectsHtml = page('projects/index.html');
-    const projectsIsland = projectsHtml.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
-    expect(projectsIsland?.[0]).toContain('client="idle"');
-    expect(projectsHtml).toContain('aria-label="Filter entries"');
-    expect(projectsHtml).toContain('type="search"');
+  it('hydrates AstryxSectionPage with client:idle and renders search and filter controls', () => {
+    const postsHtml = page('posts/index.html');
+    const postsIsland = postsHtml.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
+    expect(postsIsland?.[0]).toContain('client="idle"');
+    expect(postsHtml).toContain('aria-label="Filter entries"');
+    expect(postsHtml).toContain('type="search"');
 
-    const articlesHtml = page('articles/index.html');
-    const articlesIsland = articlesHtml.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
-    expect(articlesIsland?.[0]).toContain('client="idle"');
-    expect(articlesHtml).not.toContain('aria-label="Filter entries"');
-    expect(articlesHtml).not.toContain('type="search"');
+    const singleTagHtml = page('tag/ci/index.html');
+    const singleTagIsland = singleTagHtml.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
+    expect(singleTagIsland?.[0]).toContain('client="idle"');
+    expect(singleTagHtml).not.toContain('aria-label="Filter entries"');
+    expect(singleTagHtml).not.toContain('type="search"');
   });
 });
 

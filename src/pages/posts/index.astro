@@ -1,27 +1,27 @@
 ---
 import { AstryxSectionPage } from '../../components/astryx/AstryxSectionPage';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { publishedEntries } from '../../lib/entries';
+import { publishedPosts } from '../../lib/entries';
 import { toEntryCards, topTopics } from '../../lib/entry-cards';
 import { hasLearningEntries } from '../../lib/navigation';
 
-const entries = await publishedEntries('articles');
-const articles = await toEntryCards(entries);
+const entries = await publishedPosts();
+const posts = await toEntryCards(entries);
 const topics = topTopics(entries);
 ---
 
 <BaseLayout
-  title="Articles"
-  description="Best practices in software and cloud."
-  canonicalPath="/articles/"
+  title="Posts"
+  description="Hardware builds, step-by-step guides, and engineering write-ups."
+  canonicalPath="/posts/"
   showLearning={await hasLearningEntries()}
-  currentSection="articles"
+  currentSection="posts"
 >
   <AstryxSectionPage
     client:idle
-    heading="Articles"
-    description="Best practices in software and cloud."
-    entries={articles}
+    heading="Posts"
+    description="Hardware builds, step-by-step guides, and engineering write-ups."
+    entries={posts}
     topics={topics}
   />
 </BaseLayout>

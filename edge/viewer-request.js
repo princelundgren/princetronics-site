@@ -94,7 +94,7 @@ function destination(path, query) {
   if (target !== undefined) return target;
   var slug = path.split('/')[1];
   if (slug && has(DATA.slugs, slug)) return DATA.slugs[slug];
-  if (/^\/(projects|articles|tag)\//.test(path)) return undefined;
+  if (/^\/(posts|tag)\//.test(path)) return undefined;
   var parent = path.replace(/\/(feed|embed|comment-page-\d+)\/$/, '/');
   return parent !== path ? parent : undefined;
 }

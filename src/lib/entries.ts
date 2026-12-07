@@ -1,5 +1,4 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
-import type { Section } from './urls';
 
 /** Whether an entry belongs on the site: drafts show in `astro dev` and never in a production build. */
 export function isPublished(entry: { data: { draft: boolean } }, isProduction: boolean): boolean {
@@ -11,14 +10,8 @@ export function byNewest(a: { data: { publishDate: Date } }, b: { data: { publis
   return b.data.publishDate.getTime() - a.data.publishDate.getTime();
 }
 
-/** Every entry of a section that belongs on the site, newest first. All listings go through this. */
-export async function publishedEntries<S extends Section>(section: S): Promise<CollectionEntry<S>[]> {
-  const entries = await getCollection(section, (entry) => isPublished(entry, import.meta.env.PROD));
+/** Every published post, newest first. All listings, tag pages, and the feed go through this. */
+export async function publishedPosts(): Promise<CollectionEntry<'posts'>[]> {
+  const entries = await getCollection('posts', (entry) => isPublished(entry, import.meta.env.PROD));
   return entries.sort(byNewest);
-}
-
-/** Every published project and article together, newest first: the home page, tag pages and the feed. */
-export async function allPublishedEntries(): Promise<CollectionEntry<Section>[]> {
-  const [projects, articles] = await Promise.all([publishedEntries('projects'), publishedEntries('articles')]);
-  return [...projects, ...articles].sort(byNewest);
 }

@@ -3,7 +3,7 @@ import { type CollectionEntry, render } from 'astro:content';
 import AstryxHtmlWrapper from './AstryxHtmlWrapper.astro';
 
 interface Props {
-  entry: CollectionEntry<'projects' | 'articles' | 'pages'>;
+  entry: CollectionEntry<'posts' | 'pages'>;
 }
 
 const { entry } = Astro.props;

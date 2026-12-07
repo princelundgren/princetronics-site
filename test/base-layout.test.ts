@@ -26,11 +26,10 @@ describe('BaseLayout', () => {
     expect(html).toMatch(/<link rel="alternate" type="application\/rss\+xml"[^>]*href="\/rss\.xml"/);
   });
 
-  it('has Projects, Articles and About in the navigation, and Learning only when asked', () => {
+  it('has Posts and About in the navigation, and Learning only when asked', () => {
     const nav = html.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
-    expect(nav).toContain('href="/projects/"');
-    expect(nav).toContain('href="/articles/"');
+    expect(nav).toContain('href="/posts/"');
     expect(nav).toContain('href="/about/"');
     expect(nav).not.toContain('href="/learning/"');
   });
@@ -52,12 +51,12 @@ describe('BaseLayout', () => {
 
   it('marks the current section in the navigation', async () => {
     const container = await createReactContainer();
-    const projects = await container.renderToString(BaseLayout, {
-      props: { title: 'Projects', description: 'All projects.', canonicalPath: '/projects/', showLearning: false, currentSection: 'projects' },
+    const posts = await container.renderToString(BaseLayout, {
+      props: { title: 'Posts', description: 'All posts.', canonicalPath: '/posts/', showLearning: false, currentSection: 'posts' },
     });
-    const nav = projects.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const nav = posts.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
-    expect(nav).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/projects\/"|<a[^>]*href="\/projects\/"[^>]*aria-current="page"/);
+    expect(nav).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/posts\/"|<a[^>]*href="\/posts\/"[^>]*aria-current="page"/);
     expect(nav.match(/aria-current/g)).toHaveLength(1);
     expect(html).not.toContain('aria-current');
   });

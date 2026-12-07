@@ -13,13 +13,12 @@ export function AstryxNotFound() {
           <VStack paddingBlock={10} paddingInline={4}>
             <EmptyState
               title="Page not found"
-              description="This page doesn’t exist. Try the home page, projects, or articles."
+              description="This page doesn’t exist. Try the home page or browse all posts."
               headingLevel={1}
               actions={
                 <>
                   <Button label="Home page" href="/" variant="primary" size="md" />
-                  <Button label="Projects" href="/projects/" variant="secondary" size="md" />
-                  <Button label="Articles" href="/articles/" variant="secondary" size="md" />
+                  <Button label="Browse posts" href="/posts/" variant="secondary" size="md" />
                 </>
               }
             />

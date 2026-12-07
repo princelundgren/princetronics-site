@@ -1,9 +1,9 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
-import { commentFileSchema, learningSchema, makeProjectSchema } from '../src/lib/schemas';
+import { commentFileSchema, learningSchema, makePostSchema } from '../src/lib/schemas';
 
 const imageStub = () => z.string();
-const projectSchema = makeProjectSchema(imageStub);
+const postSchema = makePostSchema(imageStub);
 
 const showcase = {
   title: 'FPV drone',
@@ -18,12 +18,14 @@ const part = { name: 'Arduino Uno', quantity: 1, whereToBuy: 'Any electronics sh
 const guide = { parts: [part], tools: ['Soldering iron'] };
 
 function parseWithGuide(guideOverride: object) {
-  return projectSchema.safeParse({ ...showcase, guide: { ...guide, ...guideOverride } });
+  return postSchema.safeParse({ ...showcase, guide: { ...guide, ...guideOverride } });
 }
 
-describe('project schema', () => {
-  it('a showcase project needs no guide', () => {
-    expect(projectSchema.safeParse(showcase).success).toBe(true);
+describe('post schema', () => {
+  it('a post needs no guide or area', () => {
+    const { area: _omitted, ...withoutArea } = showcase;
+    expect(postSchema.safeParse(showcase).success).toBe(true);
+    expect(postSchema.safeParse(withoutArea).success).toBe(true);
   });
 
   it('a guide needs only its parts and tools', () => {
@@ -45,7 +47,7 @@ describe('project schema', () => {
   });
 
   it('video takes a YouTube watch URL', () => {
-    expect(projectSchema.safeParse({ ...showcase, video: 'https://www.youtube.com/watch?v=abc123' }).success).toBe(true);
+    expect(postSchema.safeParse({ ...showcase, video: 'https://www.youtube.com/watch?v=abc123' }).success).toBe(true);
   });
 
   it('video rejects other YouTube pages, other hosts and plain http, naming the field', () => {
@@ -62,32 +64,32 @@ describe('project schema', () => {
       'https://www.youtube.com/watch?v=bad/id',
       'not a url',
     ]) {
-      const result = projectSchema.safeParse({ ...showcase, video });
+      const result = postSchema.safeParse({ ...showcase, video });
       expect(result.success, video).toBe(false);
       expect(result.error?.issues[0].path, video).toEqual(['video']);
     }
   });
 
   it('area accepts only maker or software', () => {
-    expect(projectSchema.safeParse({ ...showcase, area: 'software' }).success).toBe(true);
-    expect(projectSchema.safeParse({ ...showcase, area: 'hardware' }).success).toBe(false);
+    expect(postSchema.safeParse({ ...showcase, area: 'software' }).success).toBe(true);
+    expect(postSchema.safeParse({ ...showcase, area: 'hardware' }).success).toBe(false);
   });
 
   it('a tag needs a letter or digit, and the error names it', () => {
-    const result = projectSchema.safeParse({ ...showcase, tags: ['Arduino', '!!!'] });
+    const result = postSchema.safeParse({ ...showcase, tags: ['Arduino', '!!!'] });
 
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].message).toContain('"!!!"');
   });
 
   it('repoUrl takes only a web link', () => {
-    expect(projectSchema.safeParse({ ...showcase, repoUrl: 'https://github.com/example/drone' }).success).toBe(true);
-    expect(projectSchema.safeParse({ ...showcase, repoUrl: 'javascript:alert(1)' }).success).toBe(false);
-    expect(projectSchema.safeParse({ ...showcase, repoUrl: 'data:text/html,hi' }).success).toBe(false);
+    expect(postSchema.safeParse({ ...showcase, repoUrl: 'https://github.com/example/drone' }).success).toBe(true);
+    expect(postSchema.safeParse({ ...showcase, repoUrl: 'javascript:alert(1)' }).success).toBe(false);
+    expect(postSchema.safeParse({ ...showcase, repoUrl: 'data:text/html,hi' }).success).toBe(false);
   });
 
   it('draft defaults to false and tags to []', () => {
-    const parsed = projectSchema.parse(showcase);
+    const parsed = postSchema.parse(showcase);
 
     expect(parsed.draft).toBe(false);
     expect(parsed.tags).toEqual([]);

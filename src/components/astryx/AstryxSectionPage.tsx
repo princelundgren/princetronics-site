@@ -32,12 +32,7 @@ export function AstryxSectionPage({ heading, description, entries, topics = [] }
   const [showAllTopics, setShowAllTopics] = useState(false);
   const [mode] = useThemeMode();
 
-  const hasProjects = entries.some((entry) => entry.section === 'projects');
-  const hasArticles = entries.some((entry) => entry.section === 'articles');
-  const isMixed = hasProjects && hasArticles;
-  const hasGuides =
-    !isMixed && entries.some((entry) => entry.isGuide) && entries.some((entry) => !entry.isGuide);
-  const showSegments = isMixed || hasGuides;
+  const hasGuides = entries.some((entry) => entry.isGuide) && entries.some((entry) => !entry.isGuide);
   const showToolbar = entries.length > 1;
 
   const filtered = filterSectionEntries(entries, filter, query);
@@ -110,7 +105,7 @@ export function AstryxSectionPage({ heading, description, entries, topics = [] }
                     value={query}
                     onChange={setQuery}
                   />
-                  {showSegments && (
+                  {hasGuides && (
                     <SegmentedControl
                       label="Filter entries"
                       value={filter}
@@ -118,9 +113,7 @@ export function AstryxSectionPage({ heading, description, entries, topics = [] }
                       size="sm"
                     >
                       <SegmentedControlItem value="all" label="All" />
-                      {isMixed && <SegmentedControlItem value="projects" label="Projects" />}
-                      {isMixed && <SegmentedControlItem value="articles" label="Articles" />}
-                      {hasGuides && <SegmentedControlItem value="guides" label="Guides" />}
+                      <SegmentedControlItem value="guides" label="Guides" />
                     </SegmentedControl>
                   )}
                 </HStack>
