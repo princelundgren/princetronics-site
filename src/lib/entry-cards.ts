@@ -12,7 +12,7 @@ export interface TopicLink {
 }
 
 export type HomeFeedFilter = 'all' | 'projects' | 'guides' | 'articles';
-export type SectionFilter = 'all' | 'guides' | 'video' | 'projects' | 'articles';
+export type SectionFilter = 'all' | 'guides' | 'projects' | 'articles';
 
 export async function toEntryCards(entries: CollectionEntry<Section>[]): Promise<AstryxEntryCardProps[]> {
   return Promise.all(
@@ -71,7 +71,6 @@ export function filterSectionEntries(
   const trimmed = query.trim().toLowerCase();
   return entries.filter((entry) => {
     if (filter === 'guides' && !entry.isGuide) return false;
-    if (filter === 'video' && !entry.hasVideo) return false;
     if (filter === 'projects' && entry.section !== 'projects') return false;
     if (filter === 'articles' && entry.section !== 'articles') return false;
     if (!trimmed) return true;

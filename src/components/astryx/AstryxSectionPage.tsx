@@ -37,9 +37,7 @@ export function AstryxSectionPage({ heading, description, entries, topics = [] }
   const isMixed = hasProjects && hasArticles;
   const hasGuides =
     !isMixed && entries.some((entry) => entry.isGuide) && entries.some((entry) => !entry.isGuide);
-  const hasVideos =
-    !isMixed && entries.some((entry) => entry.hasVideo) && entries.some((entry) => !entry.hasVideo);
-  const showSegments = isMixed || hasGuides || hasVideos;
+  const showSegments = isMixed || hasGuides;
   const showToolbar = entries.length > 1;
 
   const filtered = filterSectionEntries(entries, filter, query);
@@ -123,7 +121,6 @@ export function AstryxSectionPage({ heading, description, entries, topics = [] }
                       {isMixed && <SegmentedControlItem value="projects" label="Projects" />}
                       {isMixed && <SegmentedControlItem value="articles" label="Articles" />}
                       {hasGuides && <SegmentedControlItem value="guides" label="Guides" />}
-                      {hasVideos && <SegmentedControlItem value="video" label="Video" />}
                     </SegmentedControl>
                   )}
                 </HStack>
