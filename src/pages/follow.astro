@@ -15,7 +15,7 @@ const feedUrl = new URL('/rss.xml', import.meta.env.SITE).href;
   canonicalPath="/follow/"
   showLearning={await hasLearningEntries()}
 >
-  <AstryxProsePage title={page.data.title} feedUrl={feedUrl}>
+  <AstryxProsePage title={page.data.title} summary={page.data.summary} feedUrl={feedUrl}>
     <RenderedContent entry={page} />
   </AstryxProsePage>
 </BaseLayout>

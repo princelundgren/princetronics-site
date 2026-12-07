@@ -59,6 +59,20 @@ describe('section pages', () => {
     expect(linkedEntries(page('projects/index.html'))).toEqual(['fpv-drone', 'read-433mhz-codes']);
     expect(linkedEntries(page('articles/index.html'))).toEqual(['pin-your-ci-actions']);
   });
+
+  it('hydrates AstryxSectionPage with client:idle and toggles toolbar by entry count', () => {
+    const projectsHtml = page('projects/index.html');
+    const projectsIsland = projectsHtml.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
+    expect(projectsIsland?.[0]).toContain('client="idle"');
+    expect(projectsHtml).toContain('aria-label="Filter entries"');
+    expect(projectsHtml).toContain('type="search"');
+
+    const articlesHtml = page('articles/index.html');
+    const articlesIsland = articlesHtml.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
+    expect(articlesIsland?.[0]).toContain('client="idle"');
+    expect(articlesHtml).not.toContain('aria-label="Filter entries"');
+    expect(articlesHtml).not.toContain('type="search"');
+  });
 });
 
 describe('tag pages', () => {
@@ -69,6 +83,13 @@ describe('tag pages', () => {
 
   it('builds no page for a tag only a draft uses', () => {
     expect(existsSync('dist/tag/robots')).toBe(false);
+  });
+
+  it('hydrates AstryxSectionPage with client:idle and excludes the current tag from related topics', () => {
+    const html = page('tag/arduino/index.html');
+    const island = html.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
+    expect(island?.[0]).toContain('client="idle"');
+    expect(html).not.toContain('href="/tag/arduino/"');
   });
 });
 

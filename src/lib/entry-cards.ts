@@ -12,6 +12,7 @@ export interface TopicLink {
 }
 
 export type HomeFeedFilter = 'all' | 'projects' | 'guides' | 'articles';
+export type SectionFilter = 'all' | 'guides' | 'video' | 'projects' | 'articles';
 
 export async function toEntryCards(entries: CollectionEntry<Section>[]): Promise<AstryxEntryCardProps[]> {
   return Promise.all(
@@ -60,4 +61,20 @@ export function filterHomeEntries(entries: AstryxEntryCardProps[], filter: HomeF
   if (filter === 'projects') return entries.filter((entry) => entry.section === 'projects');
   if (filter === 'guides') return entries.filter((entry) => entry.isGuide);
   return entries.filter((entry) => entry.section === 'articles');
+}
+
+export function filterSectionEntries(
+  entries: AstryxEntryCardProps[],
+  filter: SectionFilter,
+  query: string,
+): AstryxEntryCardProps[] {
+  const trimmed = query.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (filter === 'guides' && !entry.isGuide) return false;
+    if (filter === 'video' && !entry.hasVideo) return false;
+    if (filter === 'projects' && entry.section !== 'projects') return false;
+    if (filter === 'articles' && entry.section !== 'articles') return false;
+    if (!trimmed) return true;
+    return entry.title.toLowerCase().includes(trimmed) || entry.summary.toLowerCase().includes(trimmed);
+  });
 }
