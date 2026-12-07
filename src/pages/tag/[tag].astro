@@ -2,7 +2,7 @@
 import { AstryxSectionPage } from '../../components/astryx/AstryxSectionPage';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { allPublishedEntries } from '../../lib/entries';
-import { toEntryCards } from '../../lib/entry-cards';
+import { toEntryCards, topTopics } from '../../lib/entry-cards';
 import { hasLearningEntries } from '../../lib/navigation';
 import { collectTags, tagSlug } from '../../lib/tags';
 
@@ -17,6 +17,7 @@ export async function getStaticPaths() {
 const { tag } = Astro.params;
 const { label, entries } = Astro.props;
 const cards = await toEntryCards(entries);
+const relatedTopics = topTopics(entries).filter((topic) => topic.href !== `/tag/${tag}/`);
 ---
 
 <BaseLayout
@@ -25,5 +26,11 @@ const cards = await toEntryCards(entries);
   canonicalPath={`/tag/${tag}/`}
   showLearning={await hasLearningEntries()}
 >
-  <AstryxSectionPage heading={`Tagged “${label}”`} entries={cards} />
+  <AstryxSectionPage
+    client:idle
+    heading={`Tagged “${label}”`}
+    description={`Projects and articles tagged ${label}.`}
+    entries={cards}
+    topics={relatedTopics}
+  />
 </BaseLayout>

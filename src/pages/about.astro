@@ -15,7 +15,7 @@ const page = await requirePage('about');
   showLearning={await hasLearningEntries()}
   currentSection="about"
 >
-  <AstryxProsePage title={page.data.title}>
+  <AstryxProsePage title={page.data.title} summary={page.data.summary}>
     <RenderedContent entry={page} />
   </AstryxProsePage>
 </BaseLayout>

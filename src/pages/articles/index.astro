@@ -2,10 +2,12 @@
 import { AstryxSectionPage } from '../../components/astryx/AstryxSectionPage';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { publishedEntries } from '../../lib/entries';
-import { toEntryCards } from '../../lib/entry-cards';
+import { toEntryCards, topTopics } from '../../lib/entry-cards';
 import { hasLearningEntries } from '../../lib/navigation';
 
-const articles = await toEntryCards(await publishedEntries('articles'));
+const entries = await publishedEntries('articles');
+const articles = await toEntryCards(entries);
+const topics = topTopics(entries);
 ---
 
 <BaseLayout
@@ -15,5 +17,11 @@ const articles = await toEntryCards(await publishedEntries('articles'));
   showLearning={await hasLearningEntries()}
   currentSection="articles"
 >
-  <AstryxSectionPage heading="Articles" description="Best practices in software and cloud." entries={articles} />
+  <AstryxSectionPage
+    client:idle
+    heading="Articles"
+    description="Best practices in software and cloud."
+    entries={articles}
+    topics={topics}
+  />
 </BaseLayout>
