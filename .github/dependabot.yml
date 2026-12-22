@@ -37,6 +37,6 @@ updates:
       # The site's @astrojs/check peers on TypeScript 5 or 6: lift once it and astro check support TypeScript 7.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
-      # infra's @types/node tracks the Node major in .nvmrc (24): lift when the repo moves to Node 26.
+      # infra's @types/node tracks the Node major in .nvmrc (26): lift when the repo moves to the next Node LTS.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]

@@ -59,7 +59,7 @@ export class ZoneValidatedCertificate extends Construct {
     const handler = (id: string, handlerName: string) => {
       const logGroup = new LogGroup(this, `${id}Logs`, { retention: RetentionDays.ONE_MONTH, removalPolicy: RemovalPolicy.DESTROY });
       logGroup.grantWrite(role);
-      return new Function(this, id, { runtime: Runtime.NODEJS_24_X, code, handler: handlerName, role, logGroup, timeout: Duration.minutes(1) });
+      return new Function(this, id, { runtime: Runtime.NODEJS_26_X, code, handler: handlerName, role, logGroup, timeout: Duration.minutes(1) });
     };
 
     const onEvent = handler('OnEvent', 'index.onEvent');
@@ -95,6 +95,7 @@ function acknowledgeProviderFindings(provider: Provider, invokedFunctions: ICons
     ],
     ['AwsSolutions-SF1', "The provider framework's waiter logs through its functions; a stuck certificate fails the stack."],
     ['AwsSolutions-SF2', "The provider framework's waiter runs on deploy only; X-Ray adds nothing there."],
+    ['AwsSolutions-L1', "aws-cdk-lib sets the runtime of the provider framework's own functions."],
   ];
   for (const fn of invokedFunctions) {
     const logicalId = stack.getLogicalId(fn.node.defaultChild as CfnFunction);
