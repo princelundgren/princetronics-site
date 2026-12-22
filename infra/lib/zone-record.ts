@@ -1,8 +1,12 @@
+import { Stack, Validations } from 'aws-cdk-lib';
 import { PolicyStatement, type IRole } from 'aws-cdk-lib/aws-iam';
 import type { ILogGroup } from 'aws-cdk-lib/aws-logs';
 import { CloudFrontTarget } from 'aws-cdk-lib/aws-route53-targets';
 import { AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId, type AwsSdkCall } from 'aws-cdk-lib/custom-resources';
 import { Construct } from 'constructs';
+
+/** The id aws-cdk-lib gives the one function that serves every `AwsCustomResource` in a stack. */
+const SHARED_FUNCTION_ID = 'AWS679f53fac002430cb0da5b7982bd2287';
 
 export type ZoneRecordProps = {
   /** The role the custom resource runs as; its name must start with `SITE_ROLE_PREFIX`. Shared by every record. */
@@ -55,6 +59,10 @@ export class ZoneRecord extends Construct {
       logGroup,
       policy: AwsCustomResourcePolicy.fromStatements([new PolicyStatement({ actions: ['sts:AssumeRole'], resources: [roleArn] })]),
       installLatestAwsSdk: false,
+    });
+    Validations.of(Stack.of(this).node.findChild(SHARED_FUNCTION_ID)).acknowledge({
+      id: 'AwsSolutions::AwsSolutions-L1',
+      reason: 'aws-cdk-lib sets the runtime of its shared custom-resource function.',
     });
   }
 }

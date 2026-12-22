@@ -89,11 +89,11 @@ describe('ZoneValidatedCertificate', () => {
     expect(definition).toContain('\\"MaxAttempts\\":60');
   });
 
-  it('runs its handlers on Node 24 under a role the record-writer trusts', () => {
+  it('runs its handlers on Node 26 under a role the record-writer trusts', () => {
     const handlers = Object.values(template.findResources('AWS::Lambda::Function')).filter(
       (fn) => fn.Properties.Handler === 'index.onEvent' || fn.Properties.Handler === 'index.isComplete',
     );
-    expect(handlers.map((fn) => fn.Properties.Runtime)).toEqual(['nodejs24.x', 'nodejs24.x']);
+    expect(handlers.map((fn) => fn.Properties.Runtime)).toEqual(['nodejs26.x', 'nodejs26.x']);
     expect(roleNames(template)).toContain(`${SITE_ROLE_PREFIX}Certificate`);
   });
 
