@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
@@ -32,14 +32,24 @@ export function partsTally(ready: number, total: number): string {
   return ready === total ? 'Ready to build!' : `${ready} of ${total}`;
 }
 
-/** The parts to tick off and the tools. Ticks are kept only while the page is open. */
+/**
+ * The parts to tick off and the tools. Ticks are kept only while the page is open; *Reset* clears them and moves focus
+ * to the first part.
+ */
 export function AstryxPartsList({ parts, tools }: AstryxPartsListProps) {
   const [checked, setChecked] = useState<string[]>([]);
   const mode = useThemeMode();
+  const card = useRef<HTMLDivElement>(null);
+  const reset = () => {
+    setChecked([]);
+    // The button goes with the ticks, and would take keyboard focus to the page with it.
+    card.current?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus();
+  };
 
   return (
     <Theme theme={themes[defaultThemeSlug]} mode={mode}>
       <Card
+        ref={card}
         variant="transparent"
         padding={0}
         data-parts-list="true"
@@ -53,7 +63,7 @@ export function AstryxPartsList({ parts, tools }: AstryxPartsListProps) {
             <Text type="supporting" aria-live="polite">
               {partsTally(checked.length, parts.length)}
             </Text>
-            {checked.length > 0 && <Button label="Reset" variant="ghost" size="sm" onClick={() => setChecked([])} />}
+            {checked.length > 0 && <Button label="Reset" variant="ghost" size="sm" onClick={reset} />}
           </HStack>
         </HStack>
 
