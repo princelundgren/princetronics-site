@@ -17,7 +17,9 @@ interface Props {
 /**
  * The front page's workbench: the greeting over a picture of the bench, then one stop per claimed part. It is a plain
  * list unless `html[data-bench]` is `wanted` or `live`, which makes it a full-height tour; set it before first paint.
- * The `[data-run]` buttons are `hidden` for the bench to show, and the Serial Monitor shows once it is `live`.
+ * The `[data-run]` buttons are `hidden` for `scripts/home.ts` to show, with their room kept while `wanted` or `live`.
+ * The canvas and the Serial Monitor show once it is `live`, and `[data-status]` is where `scripts/home.ts` announces
+ * the result of a press.
  */
 const { greeting, name, summary, newest, stops } = Astro.props;
 const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }) => id === part)! }));
@@ -30,9 +32,11 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
       <img src={wide.src} width={wide.width} height={wide.height} alt="" fetchpriority="high" />
     </picture>
     <canvas aria-hidden="true"></canvas>
-    <div class="serial" data-serial>
+    <div class="serial" data-serial aria-hidden="true">
       <p>Serial Monitor, 9600 baud</p>
-      <ol aria-live="polite"></ol>
+      <ol>
+        <li>Hello!</li>
+      </ol>
     </div>
     {
       parts.length > 0 && (
@@ -97,6 +101,8 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
       ))
     }
   </div>
+  <div class="tip" aria-hidden="true" data-tip hidden></div>
+  <p class="sr" role="status" data-status></p>
 </section>
 
 <style>
@@ -127,20 +133,37 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     inset: 0 0 auto;
     height: calc(100svh - 60px);
     overflow: hidden;
+    container-type: size;
   }
 
-  picture img,
+  /*
+   * Sized and placed where the bench's opening camera puts the same view (`scripts/bench/camera.ts`): as wide as the
+   * stage up to its widest shape, around the point the camera looks at. Where it stops short of the stage, its edges
+   * fade into the workbench colour.
+   */
+  picture img {
+    position: absolute;
+    top: 47%;
+    left: 71.5%;
+    display: block;
+    width: min(100cqw, 230cqh);
+    height: auto;
+    transform: translate(-71.5%, -47%);
+    mask-image: linear-gradient(transparent, var(--site-workbench) 8%, var(--site-workbench) 92%, transparent);
+  }
+
   canvas {
     position: absolute;
     inset: 0;
     display: block;
     width: 100%;
     height: 100%;
+    opacity: 0;
   }
 
-  picture img {
-    object-fit: cover;
-    object-position: 85% 50%;
+  html[data-bench='live'] canvas {
+    opacity: 1;
+    transition: opacity 0.4s;
   }
 
   .stage::after {
@@ -215,8 +238,9 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     gap: 10px;
   }
 
-  /* No room is taken while every button is hidden. */
-  .keys:has(> :not([hidden])) {
+  /* No room is taken while every button is hidden, unless the bench is coming to show them. */
+  .keys:has(> :not([hidden])),
+  html:is([data-bench='wanted'], [data-bench='live']) .hello .keys {
     margin-top: 28px;
   }
 
@@ -240,6 +264,11 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
 
   .key[hidden] {
     display: none;
+  }
+
+  html:is([data-bench='wanted'], [data-bench='live']) .key[hidden] {
+    display: inline-block;
+    visibility: hidden;
   }
 
   .key:hover {
@@ -316,6 +345,20 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /* Says what a click on the part under the mouse does. */
+  .tip {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    padding: 5px 12px;
+    border-radius: var(--radius-element);
+    background: var(--site-on-charcoal);
+    color: var(--site-on-sky);
+    font-size: 16px;
+    pointer-events: none;
   }
 
   /* Both are for the tour on a wide screen. */
@@ -452,7 +495,19 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     }
   }
 
+  /* The script keeps a stop's words transparent until scrolled to, which printing never does. */
+  @media print {
+    .note > * {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    html[data-bench='live'] canvas {
+      transition: none;
+    }
+
     .key,
     .rail a::after,
     .rail span {
@@ -463,6 +518,11 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     .key:active {
       transform: none;
     }
+
+    /* The bench is out of view beside the stops here, so a press would show nothing. */
+    .note button.key {
+      display: none;
+    }
   }
 
   @media (max-width: 900px) {
@@ -472,7 +532,11 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     }
 
     picture img {
-      object-position: 50% 20%;
+      top: 25%;
+      left: 50%;
+      width: min(100cqw, 62cqh);
+      transform: translate(-50%, -25%);
+      mask-image: linear-gradient(transparent, var(--site-workbench) 5%, var(--site-workbench) 92%, transparent);
     }
 
     .stage::after {
@@ -513,6 +577,16 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     }
   }
 
+  /* Tablets, where the tall picture leaves floor to either side. */
+  @media (min-width: 601px) and (max-width: 900px) {
+    picture img {
+      mask-image:
+        linear-gradient(transparent, var(--site-workbench) 5%, var(--site-workbench) 92%, transparent),
+        linear-gradient(90deg, transparent, var(--site-workbench) 6%, var(--site-workbench) 94%, transparent);
+      mask-composite: intersect;
+    }
+  }
+
   @media (max-width: 600px) {
     /* The header is 110px here, with the menu on its own row. */
     .stage {
@@ -538,6 +612,7 @@ const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }
     }
 
     .keys:has(> :not([hidden])),
+    html:is([data-bench='wanted'], [data-bench='live']) .hello .keys,
     .note .keys {
       margin-top: 18px;
     }

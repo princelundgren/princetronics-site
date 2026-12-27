@@ -119,11 +119,12 @@ estimate, and no "← Posts" link above the title.
 **Navigation:** Raspberry Pi · Arduino · Programs & Technology · Learning · About. A topic appears once it has a post,
 and Learning once it has entries *(my call)*. `/posts/` is not in the menu. The header and footer are in *Look*.
 
-**Home:** the workbench of `2026-12-27-interactive-workbench-design.md`, complete as HTML. The opening is a picture of
-the bench with the greeting, name and summary from `pages/home.md` (the summary is also the page's description), *See
-all posts* and the newest post by title. A stop follows for each claimed part, then every post as a card with a filter
-per topic, then *About me*: the portrait and the body of `pages/home.md`. It loads no React. The Posts and tag pages list
-posts as Astryx cards: a cover, the month and year (plus optional `Guide`/`Video` tokens), the title, and the `summary`.
+**Home:** the workbench of `2026-12-27-interactive-workbench-design.md`, complete as HTML. The opening is the bench, a
+picture until the 3D one loads, with the greeting, name and summary from `pages/home.md` (the summary is also the page's
+description), *See all posts* and the newest post by title. A stop follows for each claimed part, then every post as a
+card with a filter per topic, then *About me*: the portrait and the body of `pages/home.md`. It loads no React. The
+Posts and tag pages list posts as Astryx cards: a cover, the month and year (plus optional `Guide`/`Video` tokens), the
+title, and the `summary`.
 
 ## Look
 
