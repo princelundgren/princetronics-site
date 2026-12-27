@@ -19,7 +19,7 @@ removes it).
 | Action | Deep sky | `#1c6b8c` | `#86cbe4` | Links; buttons use `#1c6b8c` in light and Sky in dark |
 | Desk | | `#e4e6e9` | `#1f2125` | Astryx's page background; it shows around a post's sheet, and other pages cover it |
 | Sheet | | `#ffffff` | `#2a2d32` | Where people read |
-| Side | | `#f1f2f4` | `#24272b` | Bands that set lists apart from the text: a post's sidebar, and up to 900px wide its parts list and other posts |
+| Side | | `#f1f2f4` | `#24272b` | Bands that set lists apart from the text: a post's sidebar, and up to 900px wide its parts list, other posts and *Hi, I'm …* box |
 | Text | Ink | `#3a3e45` | `#dfe2e6` | Titles and body |
 | Quiet text | Soft | `#62676f` | `#adb2ba` | Dates, captions, notes |
 | Text on charcoal | White | `#ffffff` | `#ffffff` | The current menu item, the light/dark switch and footer links |

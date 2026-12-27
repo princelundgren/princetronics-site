@@ -5,6 +5,7 @@ governs:
   - src/components/site/**
   - src/layouts/BaseLayout.astro
   - src/layouts/EntryLayout.astro
+  - src/lib/bench-parts.ts
   - src/lib/more-posts.ts
   - src/lib/navigation.ts
   - src/lib/theme-mode.ts
@@ -81,8 +82,9 @@ Today's video carousel, topic chips and RSS banner go; RSS stays in the footer a
 ### Which post a part belongs to
 
 A post claims a part with an optional field, `bench: led | dice | buzzer | sound | radio`. Two published posts claiming
-the same part fail the build. A part nobody claims stays on the bench as scenery, without a button or a stop. With no
-claims at all, the opening shows no buttons and there is no tour.
+the same part fail the build; a draft, seen only in local preview, gets a part no published post claims. A part nobody
+claims stays on the bench as scenery, without a button or a stop. With no claims at all, the opening shows no buttons
+and there is no tour.
 
 Where two posts fit a part (`led`, `radio`), the Arduino one claims it, as in the mockup *(my call)*.
 
@@ -172,11 +174,11 @@ Each step is its own pull request and leaves the site working:
 1. The design language (`docs/design-language.md` and its theme), plus this document.
 2. Header, footer, topics and `/programs/`.
 3. Post pages, except the *Hi, I'm Prince!* box.
-4. The content repo adds `pages/home.md`, the five `bench` fields and the `#beside` marks. The platform doesn't use the
-   first two until step 5.
-5. The front page, and the box on post pages.
+4. The content repo adds `pages/home.md`, the five `bench` fields and the `#beside` marks. `pages/home.md` must be there before step 5 is deployed: the build fails without it.
+5. The box on post pages, and the `bench` field.
+6. The front page, which uses the `bench` claims.
 
-Steps 2, 3 and 5 update the rebuild design (*Content model*, *Navigation*, *Home*, *Look*, *Content folder contract*)
+Steps 2, 3, 5 and 6 update the rebuild design (*Content model*, *Navigation*, *Home*, *Look*, *Content folder contract*)
 and `docs/design-language.md` where they make them untrue: the guide gains the grey desk, the dark workbench,
 the motion rules and the wire colours.
 

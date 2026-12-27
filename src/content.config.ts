@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 import { checkCommentFilesHaveEntries } from './lib/comment-files';
 import { resolveContentDir } from './lib/content-dir';
 import { withoutDrafts } from './lib/without-drafts';
-import { commentFileSchema, learningSchema, makePostSchema, pageSchema } from './lib/schemas';
+import { commentFileSchema, learningSchema, makePageSchema, makePostSchema } from './lib/schemas';
 
 const contentDir = resolveContentDir(process.env, process.cwd());
 checkCommentFilesHaveEntries(contentDir);
@@ -30,7 +30,7 @@ const learning = defineCollection({
 
 const pages = defineCollection({
   loader: glob({ base: join(contentDir, 'pages'), pattern: '*.md' }),
-  schema: pageSchema,
+  schema: ({ image }) => makePageSchema(image),
 });
 
 const comments = defineCollection({

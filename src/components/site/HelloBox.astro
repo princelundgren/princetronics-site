@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  greeting: string;
+  name: string;
+  summary: string;
+  portrait: ImageMetadata;
+}
+
+/** Who wrote this, linked to About. The portrait sits inside the link, where the lightbox leaves it alone. */
+const { greeting, name, summary, portrait } = Astro.props;
+---
+
+<section data-hello="true">
+  <h2>
+    <a href="/about/">
+      <Image src={portrait} width={192} alt="" />
+      <span>{greeting} <b>{name}</b></span>
+    </a>
+  </h2>
+  <p>{summary}</p>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: 12px;
+    padding: 26px;
+  }
+
+  section:not(:first-child) {
+    border-top: 1px solid var(--color-border);
+  }
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: var(--radius-container);
+  }
+
+  span {
+    text-decoration: underline;
+    text-decoration-color: var(--color-text-accent);
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  a:hover span {
+    color: var(--color-text-accent);
+  }
+
+  a:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  p {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 767px) {
+    h2 {
+      font-size: 20px;
+    }
+
+    p {
+      font-size: 17px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    section {
+      padding: 22px 18px;
+    }
+  }
+</style>

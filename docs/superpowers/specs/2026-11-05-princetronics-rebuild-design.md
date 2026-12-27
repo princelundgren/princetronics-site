@@ -77,12 +77,14 @@ A post is a sheet on the page background. Every post starts the same way:
 5. a *Source code* button, when the post has a `repoUrl`.
 
 Then the body, and tags close it, as links to their tag pages. A sidebar holds the parts list and up to three other
-posts as plain links with a thumbnail: the published `relatedPosts` first, then others of the same topic. Narrower
-than 901px it is one column: intro, parts, steps, other posts. There is no Why / How / Result block, no time estimate,
-and no "← Posts" link above the title.
+posts as plain links with a thumbnail: the published `relatedPosts` first, then others of the same topic. A *Hi, I'm …*
+box closes it, on every post: the greeting, name, summary and portrait from `pages/home.md`, linked to About. Narrower
+than 901px it is one column: intro, parts, steps, other posts, the box. There is no Why / How / Result block, no time
+estimate, and no "← Posts" link above the title.
 
 - **posts** (`/posts/<slug>/`): optional `area: maker | software`, optional `repoUrl`, optional `video`, optional
-  `relatedPosts`, and an optional `guide` block.
+  `relatedPosts`, an optional `guide` block, and optional `bench: led | dice | buzzer | sound | radio`, the workbench
+  part the post claims.
   - **No `guide` block:** the story or article in the body.
   - **With a `guide` block:** an optional short intro, then *What you'll need*, then the steps.
     - Required guide fields: `parts[]` (name, quantity, optional approximate price, optional where to buy) and
@@ -106,7 +108,7 @@ and no "← Posts" link above the title.
     Prince's own sentence: for a migrated post, the post's original opening sentence, which the body then doesn't
     repeat; where that sentence doesn't stand alone, a new one Prince approves.
 - **Optional post fields:** `video?` (a YouTube watch URL; a migrated post's "Watch the video on YouTube" link moves
-  there from the body), `area?`, `repoUrl?`, `relatedPosts?`, `guide?`.
+  there from the body), `area?`, `repoUrl?`, `relatedPosts?`, `guide?`, `bench?`.
 - **Every post also has:** "Suggest a fix", old comments read-only (new comments later), and Open Graph /
   Twitter link-preview metadata.
   - "Suggest a fix" and the old comments come after the tags *(my call)*.
@@ -255,6 +257,8 @@ Built with Meta's Astryx design system (`@astryxdesign/core`), rendered through 
     posts/<slug>.md|mdx            images beside it: posts/<slug>/...
     learning.json                  array of learning entries, each with an `id`
     pages/about.md, pages/follow.md
+    pages/home.md                  title, greeting, name, summary, portrait, portraitAlt; the body is About me
+    pages/home/...                 the portrait
     comments/posts/<slug>.json     { "comments": Comment[] }, one file per post that has old comments
     redirects.json                 the WordPress ids, terms and fixed paths the function maps
     public/                        served from the site root as-is (wp-content/uploads/...)

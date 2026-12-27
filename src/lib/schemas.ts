@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { BENCH_PARTS } from './bench-parts';
 import { tagSlug } from './tags';
 import { youtubeEmbedUrl } from './youtube';
 
@@ -49,6 +50,7 @@ export function makePostSchema<T extends z.ZodType>(image: ImageField<T>) {
     repoUrl: z.httpUrl().optional(),
     video: videoSchema.optional(),
     guide: guideSchema.optional(),
+    bench: z.enum(BENCH_PARTS.map(({ id }) => id)).optional(),
   });
 }
 
@@ -62,11 +64,17 @@ export const learningSchema = z.object({
   why: z.string(),
 });
 
-/** Frontmatter of a standalone page (About, Follow). */
-export const pageSchema = z.object({
-  title: z.string(),
-  summary: z.string(),
-});
+/** Frontmatter of a page in `pages/`. Only `home.md` has the fields past `summary`; `requireHomePage` requires them. */
+export function makePageSchema<T extends z.ZodType>(image: ImageField<T>) {
+  return z.object({
+    title: z.string(),
+    summary: z.string(),
+    greeting: z.string().optional(),
+    name: z.string().optional(),
+    portrait: image().optional(),
+    portraitAlt: z.string().optional(),
+  });
+}
 
 const commentSchema = z.object({
   id: z.number().int().positive(),

@@ -75,6 +75,11 @@ describe('post schema', () => {
     expect(postSchema.safeParse({ ...showcase, area: 'hardware' }).success).toBe(false);
   });
 
+  it('bench takes only a part on the workbench', () => {
+    expect(postSchema.safeParse({ ...showcase, bench: 'led' }).success).toBe(true);
+    expect(postSchema.safeParse({ ...showcase, bench: 'motor' }).success).toBe(false);
+  });
+
   it('a tag needs a letter or digit, and the error names it', () => {
     const result = postSchema.safeParse({ ...showcase, tags: ['Arduino', '!!!'] });
 

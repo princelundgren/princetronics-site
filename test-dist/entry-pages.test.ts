@@ -120,6 +120,21 @@ describe('post pages', () => {
     expect(more.match(/<a[^>]*>\s*<img/g)).toHaveLength(2);
   });
 
+  it('closes every sidebar with the greeting, name, summary and portrait from pages/home.md, linked to About', () => {
+    // A guide, a post with others and no guide, and a post with no others.
+    for (const slug of ['read-433mhz-codes', 'fpv-drone', 'pin-your-ci-actions']) {
+      const html = page(`posts/${slug}/index.html`);
+      const box = html.match(/<section[^>]*data-hello="true"[\s\S]*?<\/section>/)?.[0] ?? '';
+
+      expect(box.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), slug).toContain(
+        'Hi, I’m Robin! I solder small gadgets at the kitchen table and write down what worked.',
+      );
+      expect(box, slug).toMatch(/<a[^>]*href="\/about\/"[^>]*>\s*<img/);
+      expect(html.indexOf('data-hello="true"'), slug).toBeGreaterThan(html.indexOf('data-more-posts="true"'));
+    }
+    expect(page('posts/pin-your-ci-actions/index.html')).not.toContain('data-more-posts="true"');
+  });
+
   it('heads the parts list once with What you’ll need', () => {
     const html = page('posts/read-433mhz-codes/index.html');
 
