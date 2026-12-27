@@ -2,6 +2,13 @@
 import { getImage } from 'astro:assets';
 import { AstryxShell } from '../components/astryx/AstryxShell';
 import { AstryxTopNav, type TopNavLinkItem } from '../components/astryx/AstryxTopNav';
+import '@fontsource/titillium-web/latin-300.css';
+import '@fontsource/titillium-web/latin-400.css';
+import '@fontsource/titillium-web/latin-400-italic.css';
+import '@fontsource/titillium-web/latin-600.css';
+import favicon from '../assets/favicon.png';
+import logo from '../assets/logo.png';
+import { defaultThemeSlug } from '../astryx-themes';
 import '../styles/global.css';
 
 interface Props {
@@ -30,13 +37,14 @@ const navItems: TopNavLinkItem[] = [
 ---
 
 <!doctype html>
-<html lang="en" data-astryx-theme="neutral">
+<html lang="en" data-astryx-theme={defaultThemeSlug}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/png" href={favicon.src} />
     <link rel="alternate" type="application/rss+xml" title="PrinceTronics" href="/rss.xml" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -59,7 +67,7 @@ const navItems: TopNavLinkItem[] = [
     </script>
   </head>
   <body>
-    <AstryxTopNav client:load siteName="PrinceTronics" homeHref="/" navItems={navItems} />
+    <AstryxTopNav client:load siteName="PrinceTronics" logoSrc={logo.src} homeHref="/" navItems={navItems} />
     <AstryxShell>
       <slot />
     </AstryxShell>

@@ -67,7 +67,7 @@ published. Everything other sites already link to must keep working.
 Two collections (`posts`, `learning`), tag pages and three standalone pages. Pages look like the approved mockup
 (`mockups/project-pages.html`, kept next to this document; its text is invented), and *Look* says how.
 
-Every post starts the same way:
+Every post starts the same way, after its `area` when it has one:
 1. the title;
 2. one line under it, the entry's `summary`;
 3. the demo: with a `video`, an in-page `youtube-nocookie.com` embed player; otherwise its cover photo
@@ -111,22 +111,28 @@ block, no difficulty or time estimate, and no "← Posts" link above the title.
 **Navigation:** Posts · Learning · About. Learning appears in the navigation once it has entries *(my
 call)*. The footer is in *Look*.
 
-**Home:** "PrinceTronics" as the page title, the About page's `summary` (its opening line) under it, then the newest
-posts as cards. The Posts and tag pages list theirs as the same cards. A card is
-the cover, the month and year (plus optional `Guide`/`Video` tokens), the title, and the `summary`.
+**Home:** "PrinceTronics" as the page title and the About page's `summary` (its opening line), beside the newest post's
+card. Then the other posts as cards, with links to the topics and a filter for guides, and an RSS banner. With six or more
+posts, at least two of them with a `video`, a carousel of the video demos comes before the list. The Posts and tag pages
+list theirs as the same cards. A card is the cover, the month and year (plus optional `Guide`/`Video` tokens), the title,
+and the `summary`.
 
 ## Look
 
-Built with Meta's Astryx design system (`@astryxdesign/core` + `@astryxdesign/theme-neutral`), rendered through Astro's
-React integration (`@astrojs/react`), with no custom CSS rules or `:root` overrides (`src/styles/global.css` imports
-only `@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
+The colours, type and shapes are `docs/design-language.md`: the original WordPress site's identity, because a stock theme
+made the rebuild look like anyone's site (Prince, 2026-12-27). They are applied through one Astryx theme,
+`src/themes/princetronics/`, which extends `@astryxdesign/theme-neutral`.
 
-- **Navigation:** Astryx `TopNav` (`PrinceTronics` home link on the left; `Posts`, `Learning` when
+Built with Meta's Astryx design system (`@astryxdesign/core`), rendered through Astro's React integration
+(`@astrojs/react`), with no custom CSS rules or `:root` overrides (`src/styles/global.css` imports only
+`@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
+
+- **Navigation:** Astryx `TopNav` on charcoal (the PrinceTronics logo as the home link on the left; `Posts`, `Learning` when
   present, and `About` items), collapsing into a hydrated `MobileNav` drawer on compact viewports.
-- **Footer:** Astryx `Section` with top divider inside `AppShell`/`Layout`, showing "PrinceTronics" and the Follow, RSS
+- **Footer:** a charcoal Astryx `Section` inside `AppShell`/`Layout`, showing "PrinceTronics" and the Follow, RSS
   and About links.
-- **Typography, colour and dark mode:** Owned by `@astryxdesign/theme-neutral`, including self-hosted `.woff2` fonts
-  (nothing loaded from Google) and WCAG AA light/dark tokens.
+- **Typography, colour and dark mode:** Owned by the PrinceTronics theme, with Titillium Web served from the site
+  (nothing loaded from Google) and light and dark colours that meet WCAG AA.
 - **Code blocks:** Shiki's `github-dark-default` colours for fenced code blocks in MDX (whose comments meet AA), and
   Astryx `Code`/`CodeBlock` for inline code and archived plain-text comments.
 
@@ -234,7 +240,7 @@ only `@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
     pages/about.md, pages/follow.md
     comments/posts/<slug>.json     { "comments": Comment[] }, one file per post that has old comments
     redirects.json                 the WordPress ids, terms and fixed paths the function maps
-    public/                        served from the site root as-is (wp-content/uploads/..., favicon)
+    public/                        served from the site root as-is (wp-content/uploads/...)
   ```
 
   A comment's `text` is plain text with HTML entities decoded: a blank line separates paragraphs, a single newline is
@@ -303,7 +309,7 @@ New comment posting and new projects or articles are not launch blockers.
 
 ## Left to the builder
 
-- spacing, sizes and the dark palette's exact values, within *Look*
+- spacing, within *Look*
 - the Astro add-ons (MDX, sitemap, RSS, image handling)
 - the infrastructure-as-code tool (chosen: AWS CDK in TypeScript, in `infra/`, with cdk-nag on every synth) and the
   converter

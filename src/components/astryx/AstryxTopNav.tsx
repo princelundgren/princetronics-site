@@ -20,11 +20,12 @@ export interface TopNavLinkItem {
 
 export interface AstryxTopNavProps {
   siteName: string;
+  logoSrc: string;
   homeHref: string;
   navItems: TopNavLinkItem[];
 }
 
-export function AstryxTopNav({ siteName, homeHref, navItems }: AstryxTopNavProps) {
+export function AstryxTopNav({ siteName, logoSrc, homeHref, navItems }: AstryxTopNavProps) {
   const isCompact = useMediaQuery('(max-width: 640px)');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [mode, setMode, effectiveScheme] = useThemeMode();
@@ -41,7 +42,7 @@ export function AstryxTopNav({ siteName, homeHref, navItems }: AstryxTopNavProps
     <Theme theme={themes[defaultThemeSlug]} mode={mode}>
       <TopNav
         label="Main"
-        heading={<TopNavHeading heading={siteName} headingHref={homeHref} />}
+        heading={<TopNavHeading logo={<img src={logoSrc} alt={siteName} width={187} height={40} />} headingHref={homeHref} />}
         startContent={
           !isCompact && navItems.length > 0 ? (
             <>
