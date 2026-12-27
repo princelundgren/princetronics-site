@@ -4,6 +4,7 @@ verified: 2026-12-27
 governs:
   - src/components/site/**
   - src/layouts/BaseLayout.astro
+  - src/lib/more-posts.ts
   - src/lib/navigation.ts
   - src/lib/theme-mode.ts
   - src/lib/topics.ts
