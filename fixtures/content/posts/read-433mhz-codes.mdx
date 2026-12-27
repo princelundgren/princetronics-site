@@ -19,7 +19,7 @@ guide:
       quantity: 1
       whereToBuy: Online electronics shops
     - name: Jumper wires
-      quantity: 3
+      quantity: 4
   tools: [USB cable, Computer with the Arduino IDE]
 ---
 
@@ -29,17 +29,17 @@ The receiver hears what the remote sends, and the sketch prints it as a number.
 
 ![The receiver module](/wp-content/uploads/2014/06/receiver.jpg#beside)
 
-The receiver has four legs: two in the middle carry the data, and the outer two power the module. Only one of the data
-legs needs a wire.
+The receiver has four legs: two in the middle carry the data, and the outer two power the module. The second data leg
+drives the status light here.
 
-Connect VCC to 5V, GND to GND and DATA to pin 2.
+Connect VCC to 5V, GND to GND, DATA to pin 2 and the second data leg to the status light pin.
 
 | Arduino Pin | Receiver Pins |
 |---|---|
 | GND | GND |
 | 5V | VCC |
 | Digital Pin 2 (D2, external interrupt 0) | DATA |
-| LED_BUILTIN_STATUS_INDICATOR_OUTPUT | Signal |
+| LED_BUILTIN_STATUS_INDICATOR_OUTPUT | Second data leg |
 
 ![The wiring](/wp-content/uploads/2014/06/sample.jpg)
 
