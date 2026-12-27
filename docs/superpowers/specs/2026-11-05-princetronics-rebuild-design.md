@@ -64,7 +64,7 @@ published. Everything other sites already link to must keep working.
 
 ## Content model
 
-Two collections (`posts`, `learning`), tag pages and three standalone pages. Pages look like the approved mockup
+Two collections (`posts`, `learning`), tag pages and four standalone pages. Pages look like the approved mockup
 (`mockups/project-pages.html`, kept next to this document; its text is invented), and *Look* says how.
 
 Every post starts the same way, after its `area` when it has one:
@@ -93,6 +93,7 @@ block, no difficulty or time estimate, and no "← Posts" link above the title.
   type, topic, one-line why). Rendered as one page grouped by topic, not as posts.
 - **Tag pages** (`/tag/<tag>/`) list everything with that tag, as cards. Every published tag's page is served at that
   path; WordPress used the same one, so an old tag link whose slug is unchanged needs no redirect.
+- **Programs** (`/programs/`) lists the posts tagged neither `Arduino` nor `Raspberry Pi`, as cards.
 - **Pages:** About (`/about/`), Follow (`/follow/`: the RSS link; email later if ever), and a 404 page.
 - **Every post:** `publishDate`, `updatedDate?`, `draft`, `tags[]`, `cover`, `summary`, and `legacySlug?` for
   migrated posts.

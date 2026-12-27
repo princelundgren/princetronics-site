@@ -92,6 +92,15 @@ describe('tag pages', () => {
   });
 });
 
+describe('programs page', () => {
+  it('lists only the published posts that are about neither board, as a section page', () => {
+    const html = page('programs/index.html');
+
+    expect(html).toMatch(/<astro-island\b[^>]*component-export="AstryxSectionPage"/);
+    expect(linkedEntries(html)).toEqual(['pin-your-ci-actions']);
+  });
+});
+
 describe('learning page', () => {
   it('groups the learning list by topic', () => {
     const html = page('learning/index.html');

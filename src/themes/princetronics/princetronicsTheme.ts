@@ -21,6 +21,21 @@ export const palette = {
   soft: '#62676f',
   softDark: '#adb2ba',
   silver: '#c3c8ce',
+  key: '#363d49',
+  keyEdge: '#14171a',
+  workbench: '#1d2023',
+  ready: '#8fd9a8',
+  wireBlack: '#17191c',
+  wireBlackDark: '#68717e',
+  wireRed: '#c8302f',
+  wireRedDark: '#cf3534',
+  wireOrange: '#eb6012',
+  wireOrangeDark: '#ee6a1f',
+  wireYellow: '#ac8715',
+  wireYellowDark: '#e3b21c',
+  wireGreen: '#2f9e57',
+  wireBlue: '#1f4fa3',
+  wireBlueDark: '#2e6cd7',
 } as const;
 
 const systemSans = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';

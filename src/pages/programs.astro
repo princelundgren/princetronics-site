@@ -1,0 +1,27 @@
+---
+import { AstryxSectionPage } from '../components/astryx/AstryxSectionPage';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { publishedPosts } from '../lib/entries';
+import { toEntryCards, topTopics } from '../lib/entry-cards';
+import { hasLearningEntries } from '../lib/navigation';
+import { topicsOf } from '../lib/topics';
+
+const entries = (await publishedPosts()).filter((entry) => topicsOf(entry.data.tags).includes('programs'));
+const cards = await toEntryCards(entries);
+const description = 'Posts about programs and technology.';
+---
+
+<BaseLayout
+  title="Programs & Technology"
+  description={description}
+  canonicalPath="/programs/"
+  showLearning={await hasLearningEntries()}
+>
+  <AstryxSectionPage
+    client:idle
+    heading="Programs & Technology"
+    description={description}
+    entries={cards}
+    topics={topTopics(entries)}
+  />
+</BaseLayout>

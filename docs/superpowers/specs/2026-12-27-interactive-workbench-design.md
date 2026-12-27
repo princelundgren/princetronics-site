@@ -1,5 +1,10 @@
 ---
-status: approved
+status: building
+verified: 2026-12-27
+governs:
+  - src/**
+  - edge/**
+  - fixtures/**
 ---
 
 # Interactive workbench: design

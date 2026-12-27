@@ -8,9 +8,9 @@ import { collectTags, tagSlug } from '../src/lib/tags';
 import { postUrl } from '../src/lib/urls';
 
 const MAX_BYTES = 10_240;
-const RESERVED_SLUGS = ['posts', 'tag', 'learning', 'about', 'follow', 'rss.xml', 'wp-content', '_astro'];
+const RESERVED_SLUGS = ['posts', 'tag', 'learning', 'about', 'follow', 'programs', 'rss.xml', 'wp-content', '_astro'];
 /** Reserved slugs that are single pages: the site builds nothing under them, so a path below one may redirect. */
-const LEAF_PAGES = ['about', 'follow'];
+const LEAF_PAGES = ['about', 'follow', 'programs'];
 
 type PublishedEntry = { url: string; legacySlug?: string; tags: string[]; file: string };
 type FunctionData = {
