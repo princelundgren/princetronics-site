@@ -18,7 +18,6 @@ export interface AstryxEntryCardProps {
   coverAlt: string;
   isGuide?: boolean;
   hasVideo?: boolean;
-  isFeatured?: boolean;
   headingLevel?: 2 | 3;
 }
 
@@ -34,7 +33,6 @@ export function AstryxEntryCard({
   coverAlt,
   isGuide = false,
   hasVideo = false,
-  isFeatured = false,
   headingLevel = 2,
 }: AstryxEntryCardProps) {
   return (
@@ -43,7 +41,7 @@ export function AstryxEntryCard({
         href={href}
         label={title}
         padding={5}
-        variant={isFeatured ? 'muted' : 'default'}
+        variant="default"
         elevation="low"
         height="100%"
       >
@@ -54,13 +52,12 @@ export function AstryxEntryCard({
               alt={coverAlt}
               width={coverWidth}
               height={coverHeight}
-              loading={isFeatured ? 'eager' : 'lazy'}
+              loading="lazy"
               decoding="async"
             />
           </AspectRatio>
           <VStack gap={2}>
             <HStack gap={2} align="center" wrap="wrap">
-              {isFeatured && <Token label="Latest" size="sm" color="blue" />}
               <Text as="p" type="supporting" color="secondary">
                 <time dateTime={dateIso}>{dateLabel}</time>
               </Text>

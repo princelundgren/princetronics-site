@@ -34,15 +34,15 @@ describe('post pages', () => {
     expect(table).toContain('--wire:var(--site-wire-red)');
   });
 
-  it('loads the scroll animation library on posts only', () => {
+  it('loads the scroll animation library on posts and the front page only', () => {
     const scripts = (path: string): string =>
       [...page(path).matchAll(/<script[^>]*src="\/([^"]+)"/g)].map(([, src]) => page(src!)).join('');
     const inline = (path: string) => [...page(path).matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].join('');
 
-    expect(scripts('posts/fpv-drone/index.html') + inline('posts/fpv-drone/index.html')).toContain('ScrollTrigger');
-    for (const path of ['index.html', 'about/index.html']) {
-      expect(scripts(path) + inline(path), path).not.toContain('ScrollTrigger');
+    for (const path of ['posts/fpv-drone/index.html', 'index.html']) {
+      expect(scripts(path) + inline(path), path).toContain('ScrollTrigger');
     }
+    expect(scripts('about/index.html') + inline('about/index.html')).not.toContain('ScrollTrigger');
   });
 
   it('keeps the #beside mark at the end of a photo address, which the float depends on', () => {

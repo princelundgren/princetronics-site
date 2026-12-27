@@ -1,0 +1,574 @@
+---
+import tall from '../../assets/bench-tall.webp';
+import wide from '../../assets/bench-wide.webp';
+import { BENCH_PARTS, type PartId } from '../../lib/bench-parts';
+import type { EntryCard } from '../../lib/entry-cards';
+import { topicLabels } from '../../lib/topics';
+
+interface Props {
+  greeting: string;
+  name: string;
+  summary: string;
+  newest?: EntryCard;
+  /** In the order of `BENCH_PARTS`; with none there are no part buttons, stops or dots. */
+  stops: { part: PartId; card: EntryCard }[];
+}
+
+/**
+ * The front page's workbench: the greeting over a picture of the bench, then one stop per claimed part. It is a plain
+ * list unless `html[data-bench]` is `wanted` or `live`, which makes it a full-height tour; set it before first paint.
+ * The `[data-run]` buttons are `hidden` for the bench to show, and the Serial Monitor shows once it is `live`.
+ */
+const { greeting, name, summary, newest, stops } = Astro.props;
+const parts = stops.map(({ part, card }) => ({ card, ...BENCH_PARTS.find(({ id }) => id === part)! }));
+---
+
+<section class="tour" aria-label="Workbench" data-workbench>
+  <div class="stage" data-stage>
+    <picture>
+      <source media="(max-width: 900px)" srcset={tall.src} width={tall.width} height={tall.height} />
+      <img src={wide.src} width={wide.width} height={wide.height} alt="" fetchpriority="high" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+    <div class="serial" data-serial>
+      <p>Serial Monitor, 9600 baud</p>
+      <ol aria-live="polite"></ol>
+    </div>
+    {
+      parts.length > 0 && (
+        <nav class="rail" aria-label="Projects on the workbench" data-rail>
+          {parts.map((part) => (
+            <a href={`#s-${part.id}`}>
+              <span>{part.name}</span>
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+
+  <div class="stops">
+    <div class="stop opening">
+      <div class="hello">
+        <h1>{greeting} <b>{name}</b></h1>
+        <p class="summary">{summary}</p>
+        {
+          parts.length > 0 && (
+            <div class="keys">
+              {parts.map((part) => (
+                <button type="button" class="key" data-run={part.id} hidden>
+                  {part.button}
+                </button>
+              ))}
+            </div>
+          )
+        }
+        <p class="more"><a href="/posts/">See all posts</a></p>
+        {
+          newest && (
+            <p class="newest">
+              Newest: <a href={newest.href}>{newest.title}</a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      parts.map(({ id, button, card }) => (
+        <section class="stop" id={`s-${id}`} data-stop={id} tabindex="-1">
+          <div class="note">
+            <p class="cat">
+              {topicLabels(card.topics)}
+              {card.level && ` / ${card.level}`} <time datetime={card.dateIso}>{card.dateLabel}</time>
+            </p>
+            <h2>{card.title}</h2>
+            <p>{card.summary}</p>
+            <div class="keys">
+              <button type="button" class="key" data-run={id} hidden>
+                {button}
+              </button>
+              <a class="key go" href={card.href}>
+                Build it<span class="sr">: {card.title}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .tour {
+    position: relative;
+    background: var(--site-workbench);
+    color: var(--site-on-charcoal);
+    font-family: var(--font-family-body);
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2 {
+    color: inherit;
+    font-weight: 300;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  /* Behind the opening. The tour below makes it stick instead. */
+  .stage {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100svh - 60px);
+    overflow: hidden;
+  }
+
+  picture img,
+  canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  picture img {
+    object-fit: cover;
+    object-position: 85% 50%;
+  }
+
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--site-workbench) 27%,
+      color-mix(in srgb, var(--site-workbench) 90%, transparent) 39%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+
+  /* The stops lie over the stage, whose dots and bench must stay clickable around the words. */
+  .stops {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .stop {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: 34px 20px;
+  }
+
+  .stop:focus {
+    outline: none;
+  }
+
+  .opening {
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - 60px);
+    padding-block: 24px;
+  }
+
+  .hello,
+  .note {
+    pointer-events: auto;
+  }
+
+  .hello {
+    max-width: 470px;
+  }
+
+  h1 {
+    font-size: clamp(46px, 6.4vw, 88px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  h1 b {
+    display: inline-block;
+    color: var(--site-sky);
+    font-weight: 600;
+  }
+
+  .summary {
+    margin-top: 22px;
+    color: var(--site-silver);
+    font-size: 21px;
+    line-height: 1.5;
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* No room is taken while every button is hidden. */
+  .keys:has(> :not([hidden])) {
+    margin-top: 28px;
+  }
+
+  .key {
+    display: inline-block;
+    box-sizing: border-box;
+    min-height: 45px;
+    padding: 14px 17px;
+    border: 0;
+    border-radius: var(--radius-element);
+    background: var(--site-key);
+    box-shadow: 0 4px 0 var(--site-key-edge);
+    color: var(--site-on-charcoal);
+    font: 600 17px/1 var(--font-family-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 0.12s,
+      background-color 0.15s;
+  }
+
+  .key[hidden] {
+    display: none;
+  }
+
+  .key:hover {
+    background: color-mix(in srgb, var(--site-key), var(--site-on-charcoal) 8%);
+    transform: translateY(-2px);
+  }
+
+  .key:active {
+    transform: translateY(3px);
+  }
+
+  .key.on,
+  .key.go,
+  .key.go:hover {
+    background: var(--site-sky);
+    color: var(--site-on-sky);
+  }
+
+  .more {
+    margin-top: 20px;
+  }
+
+  .more a,
+  .newest a {
+    display: inline-block;
+    padding-block: 10px;
+    color: var(--site-sky);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .newest {
+    color: var(--site-silver);
+    overflow-wrap: anywhere;
+  }
+
+  .note {
+    max-width: 400px;
+  }
+
+  .note p {
+    color: var(--site-silver);
+    line-height: 1.6;
+  }
+
+  .note .cat {
+    font-size: 15px;
+  }
+
+  .note time {
+    margin-left: 0.3em;
+  }
+
+  .note h2 {
+    margin: 8px 0 12px;
+    font-size: clamp(30px, 3.4vw, 44px);
+    line-height: 1.12;
+  }
+
+  .note .keys {
+    margin-top: 24px;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--site-sky);
+    outline-offset: 2px;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Both are for the tour on a wide screen. */
+  .serial,
+  .rail {
+    display: none;
+  }
+
+  .serial {
+    position: absolute;
+    z-index: 1;
+    right: 24px;
+    bottom: 22px;
+    width: 334px;
+    overflow: hidden;
+    border-radius: var(--radius-element);
+    background: var(--site-key-edge);
+    color: var(--site-ready);
+    font: 13px/1.6 var(--font-family-code);
+    pointer-events: none;
+  }
+
+  .serial p {
+    padding: 5px 14px;
+    background: var(--site-key);
+    color: var(--site-silver);
+  }
+
+  .serial ol {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-sizing: content-box;
+    height: 81px;
+    margin: 0;
+    padding: 9px 14px;
+    list-style: none;
+  }
+
+  .rail {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    border-radius: var(--radius-container);
+    background: color-mix(in srgb, var(--site-workbench) 85%, transparent);
+  }
+
+  .rail a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--site-on-charcoal);
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .rail a::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--site-on-charcoal);
+    opacity: 0.45;
+    transition:
+      transform 0.25s,
+      background-color 0.25s,
+      opacity 0.25s;
+  }
+
+  .rail a:hover::after {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  .rail a[aria-current]::after {
+    background: var(--site-sky);
+    opacity: 1;
+    transform: scale(1.5);
+  }
+
+  .rail span {
+    position: absolute;
+    right: 46px;
+    padding: 2px 9px;
+    border-radius: var(--radius-element);
+    background: var(--site-key-edge);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(6px);
+    pointer-events: none;
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+
+  .rail a:hover span,
+  .rail a:focus-visible span,
+  .rail a[aria-current] span {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (min-width: 901px) {
+    html[data-bench='live'] .serial {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:is([data-bench='wanted'], [data-bench='live']) .stage {
+      position: sticky;
+      top: 60px;
+    }
+
+    html:is([data-bench='wanted'], [data-bench='live']) .stops {
+      margin-top: calc(60px - 100svh);
+    }
+
+    html:is([data-bench='wanted'], [data-bench='live']) .stop {
+      display: flex;
+      align-items: center;
+      min-height: calc(100svh - 60px);
+    }
+
+    @media (min-width: 901px) {
+      html:is([data-bench='wanted'], [data-bench='live']) .rail {
+        display: grid;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .key,
+    .rail a::after,
+    .rail span {
+      transition: none;
+    }
+
+    .key:hover,
+    .key:active {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    /* The words' shade reaches past them to both edges of the window. */
+    .tour {
+      overflow: clip;
+    }
+
+    picture img {
+      object-position: 50% 20%;
+    }
+
+    .stage::after {
+      inset: 36% 0 0;
+      background: linear-gradient(
+        transparent,
+        color-mix(in srgb, var(--site-workbench) 90%, transparent) 36%,
+        var(--site-workbench) 50%
+      );
+    }
+
+    .stops {
+      z-index: 1;
+    }
+
+    .hello,
+    .note {
+      position: relative;
+      max-width: 560px;
+    }
+
+    .hello::before,
+    .note::before {
+      content: '';
+      position: absolute;
+      inset: -64px -100vw -34px;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(transparent, color-mix(in srgb, var(--site-workbench) 95%, transparent) 66px);
+    }
+
+    .opening {
+      align-items: flex-end;
+    }
+
+    html:is([data-bench='wanted'], [data-bench='live']) .stop {
+      align-items: flex-end;
+    }
+  }
+
+  @media (max-width: 600px) {
+    /* The header is 110px here, with the menu on its own row. */
+    .stage {
+      height: calc(100svh - 110px);
+    }
+
+    .stop {
+      padding-inline: 18px;
+    }
+
+    .opening {
+      min-height: calc(100svh - 110px);
+    }
+
+    .summary {
+      margin-top: 12px;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .keys {
+      gap: 8px;
+    }
+
+    .keys:has(> :not([hidden])),
+    .note .keys {
+      margin-top: 18px;
+    }
+
+    .key {
+      padding: 12px 11px;
+      font-size: 16px;
+    }
+
+    .note p {
+      font-size: 17px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      /* The header scrolls away here, so the bench takes the whole window. */
+      html:is([data-bench='wanted'], [data-bench='live']) .stage {
+        top: 0;
+        height: 100svh;
+      }
+
+      html:is([data-bench='wanted'], [data-bench='live']) .stops {
+        margin-top: -100svh;
+      }
+
+      html:is([data-bench='wanted'], [data-bench='live']) .stop {
+        min-height: 100svh;
+      }
+
+      html:is([data-bench='wanted'], [data-bench='live']) .opening {
+        min-height: calc(100svh - 110px);
+      }
+    }
+  }
+</style>

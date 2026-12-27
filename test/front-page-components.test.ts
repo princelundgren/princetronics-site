@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import PostGrid from '../src/components/site/PostGrid.astro';
+import Workbench from '../src/components/site/Workbench.astro';
 import type { EntryCard } from '../src/lib/entry-cards';
 
 const arduinoCard: EntryCard = {
@@ -38,5 +39,15 @@ describe('PostGrid', () => {
 
     expect(oneTopic).not.toContain('data-filters');
     expect(twoTopics).toContain('data-filters');
+  });
+});
+
+describe('Workbench', () => {
+  it('omits the tour when no post claims a part', async () => {
+    const html = await container.renderToString(Workbench, {
+      props: { greeting: 'Hi, I’m', name: 'Robin!', summary: 'I build small things.', stops: [] },
+    });
+
+    expect(html).not.toMatch(/data-rail|data-run|data-stop=/);
   });
 });

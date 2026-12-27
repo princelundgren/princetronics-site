@@ -12,7 +12,6 @@ export interface TopicLink {
   count: number;
 }
 
-export type HomeFeedFilter = 'all' | 'guides';
 export type SectionFilter = 'all' | 'guides';
 
 /** A post as any list shows it, with what the front page also prints and filters by. */
@@ -60,11 +59,6 @@ export function topTopics(entries: ReadonlyArray<{ data: { tags: string[] } }>):
   return [...counts.entries()]
     .sort(([, a], [, b]) => b.count - a.count || a.label.localeCompare(b.label))
     .map(([slug, { label, count }]) => ({ label, href: `/tag/${slug}/`, count }));
-}
-
-export function filterHomeEntries(entries: AstryxEntryCardProps[], filter: HomeFeedFilter): AstryxEntryCardProps[] {
-  if (filter === 'all') return entries.slice(1);
-  return entries.filter((entry) => entry.isGuide);
 }
 
 export function filterSectionEntries(
