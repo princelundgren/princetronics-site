@@ -4,6 +4,7 @@ verified: 2026-12-27
 governs:
   - src/components/site/**
   - src/layouts/BaseLayout.astro
+  - src/layouts/EntryLayout.astro
   - src/lib/more-posts.ts
   - src/lib/navigation.ts
   - src/lib/theme-mode.ts
@@ -144,10 +145,10 @@ Three.js 153 KB.
 
 Replaces "no custom CSS rules" in the rebuild design:
 
-- Custom styles live only in the Astro components listed under approach A, scoped to them. Tables and images in a post's
-  text come from React and don't get Astro's scope, so the post frame styles those through `:global()` under its own
-  class, and nothing else does. `BaseLayout` puts the few page-wide rules, such as the view transition and the `--site-*`
-  colours, inline in the head.
+- Custom styles live only in the Astro components listed under approach A, scoped to them. The parts list, and tables
+  and images in a post's text, come from React and don't get Astro's scope, so the post frame styles those through
+  `:global()` under its own class, and nothing else does. `BaseLayout` puts the few page-wide rules, such as the view
+  transition and the `--site-*` colours, inline in the head.
 - Colours and corners come from the theme's tokens, or from `--site-*` colours generated from the same palette where Astryx
   has no token. A hex value, a colour function, `white` or `black` written into a component fails a test. The 3D materials
   are the exception, in one file. Type follows the table in `docs/design-language.md`.

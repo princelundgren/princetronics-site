@@ -22,9 +22,11 @@ interface Props {
   menu: MenuItem[];
   image?: ImageMetadata;
   type?: 'website' | 'article';
+  /** Paints Astryx's page background, for a page that lays its own sheet on it. */
+  desk?: boolean;
 }
 
-const { title, description, canonicalPath, menu, image, type = 'website' } = Astro.props;
+const { title, description, canonicalPath, menu, image, type = 'website', desk = false } = Astro.props;
 const site = import.meta.env.SITE;
 const canonical = canonicalPath === undefined ? undefined : new URL(canonicalPath, site);
 const ogImage = image ? new URL((await getImage({ src: image, width: 1200 })).src, site) : undefined;
@@ -74,7 +76,7 @@ const pageCss = [
   </head>
   <body>
     <SiteHeader menu={menu} />
-    <AstryxShell>
+    <AstryxShell variant={desk ? 'wash' : 'section'}>
       <slot />
     </AstryxShell>
     <SiteFooter />

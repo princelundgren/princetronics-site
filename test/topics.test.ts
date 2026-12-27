@@ -14,6 +14,7 @@ describe('topics', () => {
 
   it('reads the level tag, and none when absent', () => {
     expect(levelOf(['Arduino', 'beginner'])).toBe('Beginner');
+    expect(levelOf(['Advanced', 'Beginner'])).toBe('Beginner');
     expect(levelOf(['Arduino'])).toBeUndefined();
   });
 });

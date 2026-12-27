@@ -1,19 +1,25 @@
 ---
-import { type CollectionEntry, getEntry } from 'astro:content';
-import { AstryxEntryFrame, type RelatedLink, type TagLink } from '../components/astryx/AstryxEntryFrame';
+import type { CollectionEntry } from 'astro:content';
+import { Button } from '@astryxdesign/core/Button';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Link } from '@astryxdesign/core/Link';
+import { Text } from '@astryxdesign/core/Text';
+import { Token } from '@astryxdesign/core/Token';
+import { VStack } from '@astryxdesign/core/VStack';
 import { AstryxHtml } from '../components/astryx/AstryxHtml';
 import { AstryxPageLightbox } from '../components/astryx/AstryxPageLightbox';
 import EntryDemo from '../components/EntryDemo.astro';
 import PartsList from '../components/PartsList.astro';
-import { monthYear } from '../lib/dates';
-import { isPublished } from '../lib/entries';
+import MorePosts from '../components/site/MorePosts.astro';
+import PostFrame from '../components/site/PostFrame.astro';
+import { publishedPosts } from '../lib/entries';
 import { suggestFixUrl } from '../lib/fix-link';
 import { splitAtFirstStep } from '../lib/guide-body';
+import { morePosts } from '../lib/more-posts';
 import { siteMenu } from '../lib/navigation';
 import { tagSlug } from '../lib/tags';
 import { topicsOf } from '../lib/topics';
 import { postUrl } from '../lib/urls';
-import { youtubeEmbedUrl } from '../lib/youtube';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -26,20 +32,8 @@ const guide = data.guide;
 const path = postUrl(entry.id);
 const pageUrl = new URL(path, import.meta.env.SITE).href;
 
-const relatedPosts = (await Promise.all(data.relatedPosts.map((ref) => getEntry(ref)))).filter(
-  (post): post is CollectionEntry<'posts'> => post !== undefined && isPublished(post, import.meta.env.PROD),
-);
-
-const links: RelatedLink[] = [
-  ...(data.repoUrl ? [{ label: 'Source code', href: data.repoUrl, kind: 'source' as const }] : []),
-  ...relatedPosts.map((post) => ({
-    label: post.data.title,
-    href: postUrl(post.id),
-    kind: 'post' as const,
-  })),
-];
-
-const tags: TagLink[] = data.tags.map((tag) => ({ label: tag, href: `/tag/${tagSlug(tag)}/` }));
+const others = morePosts(entry, await publishedPosts());
+const tags = data.tags.map((tag) => ({ label: tag, href: `/tag/${tagSlug(tag)}/` }));
 const rawBodyHtml = await Astro.slots.render('default');
 const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
 ---
@@ -51,36 +45,52 @@ const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
   canonicalPath={path}
   type="article"
   menu={await siteMenu(path, topicsOf(data.tags))}
+  desk
 >
-  <AstryxEntryFrame
-    area={data.area}
-    isGuide={Boolean(guide)}
-    hasVideo={Boolean(data.video && youtubeEmbedUrl(data.video))}
-    repoUrl={data.repoUrl}
+  <PostFrame
     title={data.title}
     summary={data.summary}
-    dateIso={data.publishDate.toISOString()}
-    dateLabel={monthYear(data.publishDate)}
-    updatedYear={data.updatedDate?.getUTCFullYear()}
-    links={links}
-    tags={tags}
-    suggestFixHref={suggestFixUrl(pageUrl, data.title)}
+    tags={data.tags}
+    publishDate={data.publishDate}
+    updatedDate={data.updatedDate}
+    isGuide={Boolean(guide)}
   >
-    <EntryDemo slot="demo" cover={data.cover} coverAlt={data.coverAlt} video={data.video} />
+    <Fragment slot="demo">
+      <EntryDemo cover={data.cover} coverAlt={data.coverAlt} video={data.video} />
+      {data.repoUrl && (
+        <HStack>
+          <Button label="Source code" href={data.repoUrl} variant="primary" size="sm" />
+        </HStack>
+      )}
+    </Fragment>
 
-    {
-      guide && guideBody ? (
-        <>
-          <AstryxHtml html={guideBody.intro} />
-          <PartsList parts={guide.parts} tools={guide.tools} />
-          <AstryxHtml html={guideBody.steps} />
-        </>
-      ) : (
-        <AstryxHtml html={rawBodyHtml} />
-      )
-    }
+    {guideBody && <AstryxHtml slot="intro" html={guideBody.intro} />}
+    {guide && <PartsList slot="parts" parts={guide.parts} tools={guide.tools} />}
+
+    <Fragment slot="steps">
+      <AstryxHtml html={guideBody ? guideBody.steps : rawBodyHtml} />
+
+      {tags.length > 0 && (
+        <VStack gap={2} data-entry-tags="true">
+          <Text type="supporting" weight="semibold" color="secondary">
+            Topics
+          </Text>
+          <HStack gap={2} wrap="wrap">
+            {tags.map((tag) => (
+              <Token label={tag.label} href={tag.href} size="sm" color="default" />
+            ))}
+          </HStack>
+        </VStack>
+      )}
+
+      <Text as="p" type="supporting" color="secondary">
+        Found an error or outdated note? <Link type="inherit" href={suggestFixUrl(pageUrl, data.title)}>Suggest a fix</Link>
+      </Text>
+    </Fragment>
 
     <slot name="discussion" slot="discussion" />
-  </AstryxEntryFrame>
+
+    {others.length > 0 && <MorePosts slot="aside" posts={others} />}
+  </PostFrame>
   <AstryxPageLightbox client:idle />
 </BaseLayout>

@@ -62,6 +62,13 @@ describe('design language contrast', () => {
     expect(contrastRatio(palette.onSky, palette.sky)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('dark text reads on the ready green', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const ratio = contrastRatio(siteColour('--site-on-sky', scheme), siteColour('--site-ready', scheme));
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   for (const bar of ['SiteHeader', 'SiteFooter']) {
     it(`text and the keyboard focus ring show on the charcoal of ${bar}`, () => {
       const source = readFileSync(`src/components/site/${bar}.astro`, 'utf8');

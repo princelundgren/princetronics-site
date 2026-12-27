@@ -18,7 +18,7 @@ export function AstryxHtml({ html }: AstryxHtmlProps) {
   const tree = parser.parse(html);
   return (
     <AstryxTheme>
-      <VStack gap={4}>
+      <VStack gap={4} data-html-body="true">
         {toJsxRuntime(tree, {
           Fragment,
           jsx,

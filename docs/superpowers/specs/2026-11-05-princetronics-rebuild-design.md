@@ -64,27 +64,32 @@ published. Everything other sites already link to must keep working.
 
 ## Content model
 
-Two collections (`posts`, `learning`), tag pages and four standalone pages. Pages look like the approved mockup
-(`mockups/project-pages.html`, kept next to this document; its text is invented), and *Look* says how.
+Two collections (`posts`, `learning`), tag pages and four standalone pages. Post pages follow
+`2026-12-27-interactive-workbench-design.md`; the others look like the approved mockup (`mockups/project-pages.html`,
+kept next to this document; its text is invented). *Look* says how.
 
-Every post starts the same way, after its `area` when it has one:
-1. the title;
-2. one line under it, the entry's `summary`;
-3. the demo: with a `video`, an in-page `youtube-nocookie.com` embed player; otherwise its cover photo
+A post is a sheet on the page background. Every post starts the same way:
+1. a strip with its topic, and its level when a tag names one, then the date and the updated year;
+2. the title;
+3. one line under it, the entry's `summary`;
+4. the demo: with a `video`, an in-page `youtube-nocookie.com` embed player; otherwise its cover photo
    (clickable for full-size lightbox);
-4. one quiet line with the date, and the updated date when there is one.
+5. a *Source code* button, when the post has a `repoUrl`.
 
-Then the body. Tags close it, as links to their tag pages. There is no Why / How / Result
-block, no difficulty or time estimate, and no "← Posts" link above the title.
+Then the body, and tags close it, as links to their tag pages. A sidebar holds the parts list and up to three other
+posts as plain links with a thumbnail: the published `relatedPosts` first, then others of the same topic. Narrower
+than 901px it is one column: intro, parts, steps, other posts. There is no Why / How / Result block, no time estimate,
+and no "← Posts" link above the title.
 
 - **posts** (`/posts/<slug>/`): optional `area: maker | software`, optional `repoUrl`, optional `video`, optional
   `relatedPosts`, and an optional `guide` block.
-  - **No `guide` block:** the story or article in the body, then links (source repo, related posts).
+  - **No `guide` block:** the story or article in the body.
   - **With a `guide` block:** an optional short intro, then *What you'll need*, then the steps.
     - Required guide fields: `parts[]` (name, quantity, optional approximate price, optional where to buy) and
       `tools[]`.
     - *What you'll need* is rendered from the fields: each part with its quantity, and its price and shop link when
-      given, then the tools.
+      given, then the tools. Each part can be ticked, and the count ends at *Ready to build!* It exists once in the
+      page. In the sidebar it stays in view while reading, when it is shorter than the window and JavaScript runs.
     - The steps are the body's own `##` headings, unnumbered, with photos, wiring and copyable code. Troubleshooting
       and downloads sit in the step they belong to.
     - No "On this page" list *(my call: the approved page has none)*.

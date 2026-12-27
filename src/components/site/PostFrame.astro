@@ -1,0 +1,286 @@
+---
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { monthYear } from '../../lib/dates';
+import { levelOf, TOPICS, topicsOf } from '../../lib/topics';
+
+interface Props {
+  title: string;
+  summary: string;
+  tags: string[];
+  publishDate: Date;
+  updatedDate?: Date;
+  /** Whether `intro` and `parts` are filled: `Astro.slots.has` is true even for a slot whose condition is false. */
+  isGuide: boolean;
+}
+
+/**
+ * The sheet a post is read on: topic and date, title, summary and the `demo` slot, then `intro`, `parts`, `steps` and
+ * `aside`, with `discussion` closing the steps. `parts` and `aside` form a sidebar on wide screens. The parts list
+ * stays in view only with JavaScript and while it is shorter than the window.
+ */
+const { title, summary, tags, publishDate, updatedDate, isGuide } = Astro.props;
+const topics = topicsOf(tags);
+const topicLabels = TOPICS.filter(({ id }) => topics.includes(id))
+  .map(({ label }) => label)
+  .join(', ');
+const level = levelOf(tags);
+---
+
+<article class="post-frame">
+  <div class="strip">
+    <p data-entry-topic="true"><b>{topicLabels}</b>{level && ` / ${level}`}</p>
+    <p data-entry-date="true">
+      <time datetime={publishDate.toISOString()}>{monthYear(publishDate)}</time>{
+        updatedDate && `, updated ${updatedDate.getUTCFullYear()}`
+      }
+    </p>
+  </div>
+
+  <div class="top">
+    <Heading level={1} type="display-2" textWrap="balance">{title}</Heading>
+    <Text as="p" type="large" color="secondary" textWrap="pretty" data-entry-summary="true">{summary}</Text>
+    <slot name="demo" />
+  </div>
+
+  {
+    isGuide && (
+      <div class="intro">
+        <slot name="intro" />
+      </div>
+    )
+  }
+  {
+    isGuide && (
+      <div class="parts">
+        <div class="stay">
+          <slot name="parts" />
+        </div>
+      </div>
+    )
+  }
+  <div class="steps">
+    <slot name="steps" />
+    <slot name="discussion" />
+  </div>
+  <div class="aside">
+    <slot name="aside" />
+  </div>
+</article>
+
+<script>
+  const stay = document.querySelector<HTMLElement>('.post-frame .stay');
+  if (stay) {
+    const update = () => stay.toggleAttribute('data-sticky', stay.offsetHeight < window.innerHeight - 60);
+    new ResizeObserver(update).observe(stay);
+    window.addEventListener('resize', update);
+  }
+</script>
+
+<style>
+  /* One column in document order, until the sidebar fits. */
+  .post-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100% - 40px, 1140px);
+    margin: 28px auto 36px;
+    background: var(--color-background-surface);
+    border-radius: var(--radius-container);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .strip,
+  .post-frame :global([data-parts-head]) {
+    box-sizing: border-box;
+    min-height: 58px;
+  }
+
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: center;
+    align-items: baseline;
+    gap: 4px 20px;
+    padding: 8px 30px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 16px;
+  }
+
+  .strip b {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  [data-entry-date] {
+    font-size: 15px;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 30px 30px 0;
+  }
+
+  .intro,
+  .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 24px;
+    padding: 24px 30px 0;
+  }
+
+  /* A guide can start with its first step. */
+  .intro:not(:has(:global(*))) {
+    display: none;
+  }
+
+  .steps {
+    padding-bottom: 36px;
+  }
+
+  .stay[data-sticky] {
+    position: sticky;
+    top: 60px;
+  }
+
+  .post-frame :global([data-parts-head]) {
+    padding: 8px 16px;
+    background: var(--site-sky);
+    color: var(--site-on-sky);
+    transition: background-color 0.3s;
+  }
+
+  .post-frame :global([data-ready] > [data-parts-head]) {
+    background: var(--site-ready);
+  }
+
+  .post-frame :global([data-parts-head] h2) {
+    color: inherit;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .post-frame :global([data-parts-head] [aria-live]),
+  .post-frame :global([data-parts-head] button) {
+    color: inherit;
+  }
+
+  /* Tight, so that "Ready to build!" and Reset stay on the heading's line in a 324px box. */
+  .post-frame :global([data-parts-head] button) {
+    padding-inline: 6px;
+  }
+
+  .post-frame :global([data-parts-head] button:focus-visible) {
+    outline: 3px solid var(--site-on-sky);
+    outline-offset: -3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-frame :global([data-parts-head]) {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .parts {
+      padding: 24px 30px 0;
+    }
+
+    .post-frame :global([data-parts-list]) {
+      overflow: hidden;
+      background: var(--color-background-muted);
+      border-radius: var(--radius-container);
+    }
+
+    .aside:has(:global(*)) {
+      background: var(--color-background-muted);
+      border-radius: 0 0 var(--radius-container) var(--radius-container);
+    }
+  }
+
+  @media (min-width: 901px) {
+    .post-frame:has(.parts, .aside :global(*)) {
+      grid-template-columns: minmax(0, 1fr) 330px;
+      grid-template-rows: auto auto auto 1fr auto;
+      background: linear-gradient(to left, var(--color-background-muted) 330px, var(--color-background-surface) 0);
+    }
+
+    /* With nothing for a sidebar, the sheet keeps the text column's width. */
+    .post-frame:not(:has(.parts, .aside :global(*))) {
+      max-width: 810px;
+    }
+
+    .post-frame:has(.parts, .aside :global(*)) {
+      .strip {
+        grid-area: 1 / 1;
+      }
+
+      .top {
+        grid-area: 2 / 1;
+      }
+
+      .intro {
+        grid-area: 3 / 1;
+      }
+
+      .steps {
+        grid-area: 4 / 1 / span 2;
+      }
+
+      .parts {
+        grid-area: 1 / 2 / span 4;
+      }
+
+      .aside {
+        grid-area: 5 / 2;
+      }
+    }
+
+    .post-frame:not(:has(.parts)) .aside:has(:global(*)) {
+      grid-area: 1 / 2 / span 5;
+    }
+
+    .post-frame :global([data-parts-list]) {
+      border-radius: 0;
+    }
+
+    .post-frame :global([data-parts-head]) {
+      border-start-end-radius: var(--radius-container);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .post-frame {
+      width: 100%;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    .strip {
+      padding-inline: 18px;
+    }
+
+    .top {
+      padding: 20px 18px 0;
+    }
+
+    .intro,
+    .steps,
+    .parts {
+      padding-inline: 18px;
+    }
+
+    .aside:has(:global(*)) {
+      border-radius: 0;
+    }
+  }
+</style>
