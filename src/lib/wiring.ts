@@ -3,7 +3,7 @@ import type { Element, Root, RootContent } from 'hast';
 export type WireColour = 'black' | 'red' | 'orange' | 'yellow' | 'green' | 'blue';
 
 const PIN_HEADING = /\bpins?\b/i;
-const GROUND = /\b(?:gnd|ground)\b/i;
+const GROUND = /(?<![a-z])(?:gnd|ground)(?![a-z])/i;
 const POWER = /\bvcc\b|\b3v3\b|(?<![\d.,])(?:5|3[.,]3)\s*v\b/i;
 const SIGNALS: WireColour[] = ['orange', 'yellow', 'green', 'blue'];
 
