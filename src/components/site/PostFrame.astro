@@ -69,6 +69,8 @@ const level = levelOf(tags);
 </article>
 
 <script>
+  import '../../scripts/post';
+
   const stay = document.querySelector<HTMLElement>('.post-frame .stay');
   if (stay) {
     const update = () => stay.toggleAttribute('data-sticky', stay.offsetHeight < window.innerHeight - 60);
@@ -127,6 +129,27 @@ const level = levelOf(tags);
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 30px 30px 0;
+  }
+
+  /* The entrance only moves: nothing is ever hidden, and it needs no script. */
+  @media (prefers-reduced-motion: no-preference) {
+    .top > :global(*) {
+      animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+
+    .top > :global(:nth-child(2)) {
+      animation-delay: 0.08s;
+    }
+
+    .top > :global(:nth-child(n + 3)) {
+      animation-delay: 0.16s;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(26px);
+    }
   }
 
   /* Block, so that a photo beside the text has text to float past; also the width the wires are measured against. */
@@ -219,6 +242,14 @@ const level = levelOf(tags);
     height: 5px;
     border-radius: var(--radius-full);
     background: var(--wire);
+    transform: scaleX(var(--wire-drawn, 1));
+    transform-origin: left;
+  }
+
+  @media print {
+    .post-frame :global(table[data-wiring] td:first-child::before) {
+      transform: none;
+    }
   }
 
   /* The last row's extra bottom padding would pull its wire below the text. */

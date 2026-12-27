@@ -9,6 +9,7 @@ governs:
   - src/lib/navigation.ts
   - src/lib/theme-mode.ts
   - src/lib/wiring.ts
+  - src/scripts/post.ts
   - src/lib/topics.ts
   - src/lib/use-theme-mode.ts
   - src/pages/programs.astro
@@ -115,7 +116,7 @@ The light/dark switch stays, as an icon at the right end *(my call: the mockup f
   Ground is black, power (`5V`, `3.3V`, `3V3`, `VCC`) red, and other wires take turns through the remaining colours.
   Wires draw themselves once, when reached.
 - A thin line in the header shows reading progress. On phones, where the header scrolls away, it stays at the top of the
-  window.
+  window. With reduced motion it doesn't show.
 - A photo sits beside the text on wide screens when its address in the post ends in `#beside`, which works for addresses
   from the site root such as `/wp-content/…` *(my call: width alone would also catch screenshots and pin diagrams)*.
 - Video, source link, tags, *Suggest a fix*, lightbox and old comments keep working as they do now.

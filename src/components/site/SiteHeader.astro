@@ -40,7 +40,7 @@ const { menu } = Astro.props;
       </svg>
     </button>
   </nav>
-  <div data-reading-progress></div>
+  <div data-reading-progress aria-hidden="true"></div>
 </header>
 
 <script>
@@ -73,6 +73,16 @@ const { menu } = Astro.props;
     z-index: 20;
     height: 60px;
     background: var(--site-charcoal);
+  }
+
+  /* Empty until the post script fills it, so it shows on no other page. */
+  [data-reading-progress] {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--site-sky);
+    transform: scaleX(0);
+    transform-origin: left;
   }
 
   nav {
@@ -220,6 +230,11 @@ const { menu } = Astro.props;
     header {
       position: relative;
       height: auto;
+    }
+
+    [data-reading-progress] {
+      position: fixed;
+      inset: 0 0 auto;
     }
 
     nav {

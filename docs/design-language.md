@@ -62,6 +62,14 @@ Hover and keyboard focus draw the same line.
 - A photo marked `#beside` sits to the right of the text, up to 320px wide; in a text column narrower than 600px it
   stands on its own.
 
+## Motion on posts
+
+- The title, summary and demo rise into place; they are never hidden first.
+- Each wire draws itself once, when reached.
+- A 3px sky line along the bottom of the header shows how far you have read; up to 600px it stays at the top of the
+  window.
+- Nothing waits for a script to be readable. With reduced motion, nothing moves and the reading line doesn't show.
+
 ## Site colours
 
 Where Astryx has no token, the theme's palette is also declared as `--site-*` properties, in

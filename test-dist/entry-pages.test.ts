@@ -34,6 +34,17 @@ describe('post pages', () => {
     expect(table).toContain('--wire:var(--site-wire-red)');
   });
 
+  it('loads the scroll animation library on posts only', () => {
+    const scripts = (path: string): string =>
+      [...page(path).matchAll(/<script[^>]*src="\/([^"]+)"/g)].map(([, src]) => page(src!)).join('');
+    const inline = (path: string) => [...page(path).matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].join('');
+
+    expect(scripts('posts/fpv-drone/index.html') + inline('posts/fpv-drone/index.html')).toContain('ScrollTrigger');
+    for (const path of ['index.html', 'about/index.html']) {
+      expect(scripts(path) + inline(path), path).not.toContain('ScrollTrigger');
+    }
+  });
+
   it('keeps the #beside mark at the end of a photo address, which the float depends on', () => {
     expect(page('posts/read-433mhz-codes/index.html')).toMatch(/<img[^>]*src="[^"]*receiver\.jpg#beside"/);
   });
