@@ -25,6 +25,13 @@ export function topicsOf(tags: string[]): TopicId[] {
   return boards.length > 0 ? boards : ['programs'];
 }
 
+/** The labels of `ids` in menu order, such as "Raspberry Pi, Arduino". */
+export function topicLabels(ids: TopicId[]): string {
+  return TOPICS.filter(({ id }) => ids.includes(id))
+    .map(({ label }) => label)
+    .join(', ');
+}
+
 /** The level a post's tags name, the easiest first if they name several. */
 export function levelOf(tags: string[]): (typeof LEVELS)[number] | undefined {
   const slugs = new Set(tags.map(tagSlug));

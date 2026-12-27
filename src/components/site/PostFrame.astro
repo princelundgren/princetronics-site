@@ -2,7 +2,7 @@
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { monthYear } from '../../lib/dates';
-import { levelOf, TOPICS, topicsOf } from '../../lib/topics';
+import { levelOf, topicLabels, topicsOf } from '../../lib/topics';
 
 interface Props {
   title: string;
@@ -20,16 +20,13 @@ interface Props {
  * stays in view only with JavaScript and while it is shorter than the window.
  */
 const { title, summary, tags, publishDate, updatedDate, isGuide } = Astro.props;
-const topics = topicsOf(tags);
-const topicLabels = TOPICS.filter(({ id }) => topics.includes(id))
-  .map(({ label }) => label)
-  .join(', ');
+const topics = topicLabels(topicsOf(tags));
 const level = levelOf(tags);
 ---
 
 <article class="post-frame">
   <div class="strip">
-    <p data-entry-topic="true"><b>{topicLabels}</b>{level && ` / ${level}`}</p>
+    <p data-entry-topic="true"><b>{topics}</b>{level && ` / ${level}`}</p>
     <p data-entry-date="true">
       <time datetime={publishDate.toISOString()}>{monthYear(publishDate)}</time>{
         updatedDate && `, updated ${updatedDate.getUTCFullYear()}`

@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import RenderedContent from '../RenderedContent.astro';
+
+interface Props {
+  portrait: ImageMetadata;
+  portraitAlt: string;
+  /** The page whose body is the text. */
+  entry: CollectionEntry<'pages'>;
+}
+
+/** The portrait and the home page's body, closing the front page. */
+const { portrait, portraitAlt, entry } = Astro.props;
+---
+
+<section id="about" data-about>
+  <Image src={portrait} width={440} alt={portraitAlt} />
+  <div>
+    <h2>About me</h2>
+    <RenderedContent entry={entry} />
+  </div>
+</section>
+
+<style>
+  section {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 20px 44px;
+    align-items: center;
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: 70px 20px 80px;
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    overflow-wrap: anywhere;
+  }
+
+  img {
+    width: 220px;
+    height: auto;
+    border-radius: var(--radius-container);
+  }
+
+  div {
+    max-width: 40em;
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 42px;
+    font-weight: 300;
+    line-height: 1.25;
+  }
+
+  @media (max-width: 600px) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 46px 18px;
+    }
+
+    img {
+      width: 140px;
+    }
+
+    h2 {
+      font-size: 34px;
+    }
+  }
+
+  /* The script keeps these transparent until scrolled to, which printing never does. */
+  @media print {
+    section > * {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>

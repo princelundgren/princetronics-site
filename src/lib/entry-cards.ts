@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import type { AstryxEntryCardProps } from '../components/astryx/AstryxEntryCard';
 import { monthYear } from './dates';
 import { tagSlug } from './tags';
+import { levelOf, type TopicId, topicsOf } from './topics';
 import { postUrl } from './urls';
 
 export interface TopicLink {
@@ -14,7 +15,13 @@ export interface TopicLink {
 export type HomeFeedFilter = 'all' | 'guides';
 export type SectionFilter = 'all' | 'guides';
 
-export async function toEntryCards(entries: CollectionEntry<'posts'>[]): Promise<AstryxEntryCardProps[]> {
+/** A post as any list shows it, with what the front page also prints and filters by. */
+export interface EntryCard extends AstryxEntryCardProps {
+  topics: TopicId[];
+  level?: ReturnType<typeof levelOf>;
+}
+
+export async function toEntryCards(entries: CollectionEntry<'posts'>[]): Promise<EntryCard[]> {
   return Promise.all(
     entries.map(async (entry) => {
       const optimized = await getImage({ src: entry.data.cover, width: 640 });
@@ -30,6 +37,8 @@ export async function toEntryCards(entries: CollectionEntry<'posts'>[]): Promise
         coverAlt: entry.data.coverAlt,
         isGuide: Boolean(entry.data.guide),
         hasVideo: Boolean(entry.data.video),
+        topics: topicsOf(entry.data.tags),
+        level: levelOf(entry.data.tags),
       };
     }),
   );
