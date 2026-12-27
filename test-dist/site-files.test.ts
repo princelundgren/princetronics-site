@@ -83,6 +83,18 @@ describe('client-side JavaScript', () => {
       expect(externalScripts, path).toEqual([]);
     }
   });
+
+  it('loads no React on the 404 page, which has only the header to run', () => {
+    // Islands name their scripts in component-url and renderer-url, and every script may import more.
+    const scripts = new Set([...read('404.html').matchAll(/(?:src|-url)="\/(_astro\/[^"]+\.js)"/g)].map(([, src]) => src!));
+    for (const script of scripts) {
+      for (const [, file] of read(script).matchAll(/(?:from|import)\s*\(?\s*["'`]\.\/([^"'`]+\.js)["'`]/g)) {
+        scripts.add(`_astro/${file}`);
+      }
+    }
+
+    expect([...scripts].filter((script) => read(script).includes('react-dom'))).toEqual([]);
+  });
 });
 
 describe('URL shape', () => {

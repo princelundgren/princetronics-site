@@ -109,8 +109,8 @@ block, no difficulty or time estimate, and no "← Posts" link above the title.
   - Old comments are rendered with `id="comment-<WordPress id>"`, so old `#comment-NNN` links still land on the right
     comment.
 
-**Navigation:** Posts · Learning · About. Learning appears in the navigation once it has entries *(my
-call)*. The footer is in *Look*.
+**Navigation:** Raspberry Pi · Arduino · Programs & Technology · Learning · About. A topic appears once it has a post,
+and Learning once it has entries *(my call)*. `/posts/` is not in the menu. The header and footer are in *Look*.
 
 **Home:** "PrinceTronics" as the page title and the About page's `summary` (its opening line), beside the newest post's
 card. Then the other posts as cards, with links to the topics and a filter for guides, and an RSS banner. With six or more
@@ -125,13 +125,24 @@ made the rebuild look like anyone's site (Prince, 2026-12-27). They are applied 
 `src/themes/princetronics/`, which extends `@astryxdesign/theme-neutral`.
 
 Built with Meta's Astryx design system (`@astryxdesign/core`), rendered through Astro's React integration
-(`@astrojs/react`), with no custom CSS rules or `:root` overrides (`src/styles/global.css` imports only
-`@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`).
+(`@astrojs/react`). `src/styles/global.css` imports only `@astryxdesign/core/reset.css` and
+`@astryxdesign/core/astryx.css`.
 
-- **Navigation:** Astryx `TopNav` on charcoal (the PrinceTronics logo as the home link on the left; `Posts`, `Learning` when
-  present, and `About` items), collapsing into a hydrated `MobileNav` drawer on compact viewports.
-- **Footer:** a charcoal Astryx `Section` inside `AppShell`/`Layout`, showing "PrinceTronics" and the Follow, RSS
-  and About links.
+**Styling rule:**
+- Custom styles live only in the Astro components in `src/components/site/`, scoped to them. `:global()` is for the post
+  frame alone, under its own class.
+- Colours and corners come from the theme's tokens, or from `--site-*` colours generated from the same palette where
+  Astryx has no token. A hex value, a colour function, `white` or `black` written into a component fails a test. Type
+  follows the table in `docs/design-language.md`.
+- Text pages use Astryx components.
+- `BaseLayout` inlines the few page-wide rules in the head: the `--site-*` colours, the view transitions, the room the
+  sticky header needs, and the footer at the bottom of the window on a short page.
+
+**Parts:**
+- **Header:** a plain Astro component, slim and charcoal: the logo as the home link, the menu, and a light/dark switch,
+  which needs JavaScript and is hidden without it. It stays at the top of the window, except on phones, where the menu is
+  its own row under the logo and scrolls sideways if it is too wide. Narrow screens say *Programs*.
+- **Footer:** a plain Astro component on charcoal, showing "PrinceTronics" and the Follow, RSS and About links.
 - **Typography, colour and dark mode:** Owned by the PrinceTronics theme, with Titillium Web served from the site
   (nothing loaded from Google) and light and dark colours that meet WCAG AA.
 - **Code blocks:** Shiki's `github-dark-default` colours for fenced code blocks in MDX (whose comments meet AA), and

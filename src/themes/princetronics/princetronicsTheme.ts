@@ -45,18 +45,6 @@ const readingTokens = {
   '--text-large-weight': 'var(--font-weight-normal)',
 };
 
-const charcoalBar = {
-  backgroundColor: `light-dark(${palette.charcoal}, ${palette.charcoalDeep})`,
-  '--color-text-primary': palette.sheet,
-  '--color-text-secondary': palette.silver,
-  '--color-text-accent': palette.sky,
-  '--color-icon-primary': palette.sheet,
-  '--color-tint-hover': palette.sheet,
-  '--color-overlay-hover': '#ffffff14',
-  '--color-overlay-pressed': '#ffffff24',
-  '--focus-outline-color': palette.sky,
-};
-
 export const princetronicsTheme = defineTheme({
   name: 'princetronics',
   extends: neutralTheme,
@@ -123,7 +111,5 @@ export const princetronicsTheme = defineTheme({
     link: {
       'color:accent': { textDecorationLine: 'underline', textUnderlineOffset: '3px', textDecorationThickness: '1px' },
     },
-    'top-nav': { base: charcoalBar },
-    section: { 'variant:charcoal': charcoalBar },
   },
 });

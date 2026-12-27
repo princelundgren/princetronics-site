@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Lightbox, type LightboxMedia } from '@astryxdesign/core/Lightbox';
 import { Theme } from '@astryxdesign/core/theme';
 import { defaultThemeSlug, themes } from '../../astryx-themes';
-import { useThemeMode } from '../../lib/theme-mode';
+import { useThemeMode } from '../../lib/use-theme-mode';
 
 const IMAGE_PATH_RE = /\.(jpe?g|png|gif|webp|avif|svg)$/i;
 const SKIP_ANCESTOR_SELECTOR = '[data-lightbox-media], [role="dialog"], .astryx-avatar, [aria-hidden="true"]';
@@ -118,7 +118,7 @@ export function bindArticleLightbox(
 }
 
 export function AstryxPageLightbox() {
-  const [mode] = useThemeMode();
+  const mode = useThemeMode();
   const [media, setMedia] = useState<LightboxMedia[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [index, setIndex] = useState(0);

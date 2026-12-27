@@ -585,34 +585,10 @@
     --astryx-section-padding: var(--spacing-3);
   }
 
-  .astryx-section[data-variant="charcoal"] {
-    background-color: light-dark(#33363b, #17191c);
-    --color-text-primary: #ffffff;
-    --color-text-secondary: #c3c8ce;
-    --color-text-accent: #6eb9d4;
-    --color-icon-primary: #ffffff;
-    --color-tint-hover: #ffffff;
-    --color-overlay-hover: #ffffff14;
-    --color-overlay-pressed: #ffffff24;
-    --focus-outline-color: #6eb9d4;
-  }
-
   .astryx-link[data-color="accent"] {
     text-decoration-line: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
-  }
-
-  .astryx-top-nav {
-    background-color: light-dark(#33363b, #17191c);
-    --color-text-primary: #ffffff;
-    --color-text-secondary: #c3c8ce;
-    --color-text-accent: #6eb9d4;
-    --color-icon-primary: #ffffff;
-    --color-tint-hover: #ffffff;
-    --color-overlay-hover: #ffffff14;
-    --color-overlay-pressed: #ffffff24;
-    --focus-outline-color: #6eb9d4;
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

@@ -20,9 +20,3 @@ declare module '@astryxdesign/core/ProgressBar' {
     'disabled': true;
   }
 }
-
-declare module '@astryxdesign/core/Section' {
-  interface SectionVariantMap {
-    'charcoal': true;
-  }
-}

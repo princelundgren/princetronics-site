@@ -64,6 +64,8 @@ A CDK app with its own package (`cd infra && npm ci`). Synth reads the viewer-re
   First-party JavaScript, Astro prefetch, and hydrated React/Astryx islands are allowed.
 - Colours, type, shapes and wording follow `docs/design-language.md`; change colours, type and shapes in the
   PrinceTronics theme it names, never on one page.
+- Components in `src/components/site/` are plain Astro with scoped styles, so the Astryx block's rules against `<div>` and
+  raw px don't cover them. Raw colours are still not allowed: use the theme's tokens or `--site-*`.
 - The design is `docs/superpowers/specs/2026-11-05-princetronics-rebuild-design.md`; change it with the code it
   describes.
 - CI runs on GitHub-hosted runners, actions pinned to full commit SHAs, with a read-only token. The Claude review is

@@ -3,7 +3,7 @@ import { AstryxSectionPage } from '../../components/astryx/AstryxSectionPage';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { publishedPosts } from '../../lib/entries';
 import { toEntryCards, topTopics } from '../../lib/entry-cards';
-import { hasLearningEntries } from '../../lib/navigation';
+import { siteMenu } from '../../lib/navigation';
 
 const entries = await publishedPosts();
 const posts = await toEntryCards(entries);
@@ -14,8 +14,7 @@ const topics = topTopics(entries);
   title="Posts"
   description="Hardware builds, step-by-step guides, and engineering write-ups."
   canonicalPath="/posts/"
-  showLearning={await hasLearningEntries()}
-  currentSection="posts"
+  menu={await siteMenu('/posts/')}
 >
   <AstryxSectionPage
     client:idle

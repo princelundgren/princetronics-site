@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'princetronics-theme';
@@ -69,42 +67,4 @@ export function setThemeMode(mode: ThemeMode): void {
     syncDocumentThemeMode(mode);
     window.dispatchEvent(new CustomEvent<ThemeMode>(THEME_CHANGE_EVENT, { detail: mode }));
   }
-}
-
-export function useThemeMode(): [ThemeMode, (mode: ThemeMode) => void, 'light' | 'dark'] {
-  const [mode, setModeState] = useState<ThemeMode>('system');
-  const [effective, setEffective] = useState<'light' | 'dark'>('light');
-
-  useEffect(() => {
-    const initial = getActiveThemeMode();
-    setModeState(initial);
-    setEffective(resolveEffectiveScheme(initial));
-    syncDocumentThemeMode(initial);
-
-    const onChange = (event: Event) => {
-      const next = (event as CustomEvent<ThemeMode>).detail ?? getActiveThemeMode();
-      setModeState(next);
-      setEffective(resolveEffectiveScheme(next));
-    };
-
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-    const onMedia = () => {
-      if (getActiveThemeMode() === 'system') setEffective(resolveEffectiveScheme('system'));
-    };
-
-    window.addEventListener(THEME_CHANGE_EVENT, onChange);
-    media?.addEventListener('change', onMedia);
-    return () => {
-      window.removeEventListener(THEME_CHANGE_EVENT, onChange);
-      media?.removeEventListener('change', onMedia);
-    };
-  }, []);
-
-  const update = (next: ThemeMode) => {
-    setModeState(next);
-    setEffective(resolveEffectiveScheme(next));
-    setThemeMode(next);
-  };
-
-  return [mode, update, effective];
 }

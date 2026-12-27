@@ -2,7 +2,7 @@
 import { AstryxProsePage } from '../components/astryx/AstryxProsePage';
 import RenderedContent from '../components/RenderedContent.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { hasLearningEntries } from '../lib/navigation';
+import { siteMenu } from '../lib/navigation';
 import { requirePage } from '../lib/pages';
 
 const page = await requirePage('follow');
@@ -13,7 +13,7 @@ const feedUrl = new URL('/rss.xml', import.meta.env.SITE).href;
   title={page.data.title}
   description={page.data.summary}
   canonicalPath="/follow/"
-  showLearning={await hasLearningEntries()}
+  menu={await siteMenu('/follow/')}
 >
   <AstryxProsePage title={page.data.title} summary={page.data.summary} feedUrl={feedUrl}>
     <RenderedContent entry={page} />

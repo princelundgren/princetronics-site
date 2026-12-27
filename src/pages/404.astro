@@ -1,9 +1,9 @@
 ---
 import { AstryxNotFound } from '../components/astryx/AstryxNotFound';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { hasLearningEntries } from '../lib/navigation';
+import { siteMenu } from '../lib/navigation';
 ---
 
-<BaseLayout title="Page not found" description="This page does not exist." showLearning={await hasLearningEntries()}>
+<BaseLayout title="Page not found" description="This page does not exist." menu={await siteMenu()}>
   <AstryxNotFound />
 </BaseLayout>

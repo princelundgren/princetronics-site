@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../src/lib/contrast';
 import { palette, princetronicsTheme } from '../src/themes/princetronics/princetronicsTheme';
@@ -61,19 +62,17 @@ describe('design language contrast', () => {
     expect(contrastRatio(palette.onSky, palette.sky)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('text and the keyboard focus ring show on the header and the footer', () => {
-    const { 'top-nav': topNav, section } = princetronicsTheme.components as Record<
-      string,
-      Record<string, Record<string, string>>
-    >;
-    for (const bar of [topNav!.base!, section!['variant:charcoal']!]) {
+  for (const bar of ['SiteHeader', 'SiteFooter']) {
+    it(`text and the keyboard focus ring show on the charcoal of ${bar}`, () => {
+      const source = readFileSync(`src/components/site/${bar}.astro`, 'utf8');
+      expect(source).toContain('background: var(--site-charcoal)');
+      expect(source).toMatch(/:focus-visible \{\s*outline: 3px solid var\(--site-sky\)/);
       for (const scheme of ['light', 'dark'] as const) {
-        const background = lightDarkColour(bar.backgroundColor!, scheme);
-        for (const text of textTokens) {
-          expect(contrastRatio(bar[text]!, background)).toBeGreaterThanOrEqual(4.5);
-        }
-        expect(contrastRatio(bar['--focus-outline-color']!, background)).toBeGreaterThanOrEqual(3);
+        const background = siteColour('--site-charcoal', scheme);
+        expect(contrastRatio(siteColour('--site-silver', scheme), background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(siteColour('--site-on-charcoal', scheme), background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(siteColour('--site-sky', scheme), background)).toBeGreaterThanOrEqual(3);
       }
-    }
-  });
+    });
+  }
 });

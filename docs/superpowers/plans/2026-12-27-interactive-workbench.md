@@ -14,7 +14,7 @@
 
 - This repository is public: fixtures are invented; no real post, bio or About text in code, tests, commits or PR text.
 - Script on the front page: at most 240 KB gzip in total, at most 70 KB before the bench, and no React.
-- Custom styles only in `src/components/site/`, scoped. `:global()` only in `PostFrame.astro`, under its own class.
+- Custom styles only in `src/components/site/`, scoped, except the few page-wide rules `BaseLayout` puts inline in the head, such as the view transition and `siteColoursCss()`. `:global()` only in `PostFrame.astro`, under its own class.
 - Colours come from Astryx tokens or the `--site-*` properties (Task 1). Colour literals only in `src/scripts/bench/materials.ts` and the theme folder.
 - Text meets WCAG AA in light and dark. Every page reads completely without JavaScript.
 - Reduced motion: no camera moves, entrances or page fades; a press still shows its result.

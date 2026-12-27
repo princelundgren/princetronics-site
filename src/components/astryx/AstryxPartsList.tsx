@@ -13,7 +13,7 @@ import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { defaultThemeSlug, themes } from '../../astryx-themes';
 import type { Guide } from '../../lib/schemas';
-import { useThemeMode } from '../../lib/theme-mode';
+import { useThemeMode } from '../../lib/use-theme-mode';
 
 export interface AstryxPartsListProps {
   parts: Guide['parts'];
@@ -30,7 +30,7 @@ const shopUrl = (whereToBuy: string) => {
 
 export function AstryxPartsList({ parts, tools }: AstryxPartsListProps) {
   const [checked, setChecked] = useState<string[]>([]);
-  const [mode] = useThemeMode();
+  const mode = useThemeMode();
 
   return (
     <Theme theme={themes[defaultThemeSlug]} mode={mode}>

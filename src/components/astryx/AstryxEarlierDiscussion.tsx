@@ -13,7 +13,7 @@ import { defaultThemeSlug, themes } from '../../astryx-themes';
 import { buildThread, textToBlocks, type ThreadNode } from '../../lib/comments';
 import { monthYear } from '../../lib/dates';
 import type { Comment } from '../../lib/schemas';
-import { useThemeMode } from '../../lib/theme-mode';
+import { useThemeMode } from '../../lib/use-theme-mode';
 
 export interface AstryxEarlierDiscussionProps {
   comments: Comment[];
@@ -73,7 +73,7 @@ function CommentNodes({ nodes, depth = 0 }: { nodes: ThreadNode[]; depth?: numbe
 }
 
 export function AstryxEarlierDiscussion({ comments }: AstryxEarlierDiscussionProps) {
-  const [mode] = useThemeMode();
+  const mode = useThemeMode();
   const thread = buildThread(comments.map((comment) => ({ ...comment, date: toDate(comment.date) })));
   if (thread.length === 0) return null;
 

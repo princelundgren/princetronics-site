@@ -14,15 +14,15 @@ words, and something useful in every corner. Never a product landing page: no he
 | Role | Name | Light | Dark | Use |
 |---|---|---|---|---|
 | Primary | Charcoal | `#33363b` | `#17191c` | Header and footer |
-| Secondary | Sky | `#6eb9d4` | `#6eb9d4` | The logo plate, and the keyboard focus ring on charcoal; dark text on it, never white |
+| Secondary | Sky | `#6eb9d4` | `#6eb9d4` | The logo plate, the line under the current menu item, and the keyboard focus ring on charcoal; dark text on it, never white |
 | Action | Deep sky | `#1c6b8c` | `#86cbe4` | Links; buttons use `#1c6b8c` in light and Sky in dark |
 | Desk | | `#e4e6e9` | `#1f2125` | Astryx's page background; every page covers it with a sheet |
 | Sheet | | `#ffffff` | `#2a2d32` | Where people read |
 | Side | | `#f1f2f4` | `#24272b` | Bands that set lists apart from the text |
 | Text | Ink | `#3a3e45` | `#dfe2e6` | Titles and body |
 | Quiet text | Soft | `#62676f` | `#adb2ba` | Dates, captions, notes |
-| Text on charcoal | White | `#ffffff` | `#ffffff` | Header and footer text and icons |
-| Quiet text on charcoal | Silver | `#c3c8ce` | `#c3c8ce` | Footer links and site name |
+| Text on charcoal | White | `#ffffff` | `#ffffff` | The current menu item, the light/dark switch and footer links |
+| Quiet text on charcoal | Silver | `#c3c8ce` | `#c3c8ce` | Other menu items and the site name in the footer |
 
 Sky is too light for text on white: a link in the text is Deep sky, and underlined.
 
@@ -35,16 +35,35 @@ is never used for text.
 |---|---|---|---|
 | Page title | 45px | 34px | 300 |
 | Section title (`h2`) | 26px | 22px | 400 |
+| Intro line, `h3` | 22px | 20px | 400 |
 | Body | 18px, 1.6 line height | 17px | 400 |
+| Menu and footer | 16px | 16px | 400 |
 | Dates and captions | 15px | 15px | 400 |
 
-Weight 600 marks the pins, parts and actions a reader must not miss. Text columns stay under about 85 characters.
+Weight 600 marks small headings (`h4` and below) and the pins, parts and actions a reader must not miss. Text columns
+stay under about 85 characters.
 
 ## Shape and pictures
 
 - 12px corners on photos and panels, 10px on controls, as on the logo plate.
 - Lines and background changes separate things. Post cards, the parts list and video demos carry Astryx's low shadow.
 - Photos at their own size or smaller, never stretched.
+
+## Header and footer
+
+The menu item for the page you are on has a sky line under it and white text; on a post, its topic's item does too.
+Hover and keyboard focus draw the same line.
+
+## Site colours
+
+Where Astryx has no token, the theme's palette is also declared as `--site-*` properties, in
+`src/themes/princetronics/siteColours.ts`: charcoal and the text on it, sky and the text on it, the workbench and its
+keys, the *ready* green, and the wire colours.
+
+## Styling rule
+
+Astryx components take their look from the theme. Only the Astro components in `src/components/site/` write styles of
+their own, scoped, with colours and corners from the theme's tokens or `--site-*`, and type from the table above.
 
 ## Words
 

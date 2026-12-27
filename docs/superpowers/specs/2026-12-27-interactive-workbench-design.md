@@ -2,9 +2,14 @@
 status: building
 verified: 2026-12-27
 governs:
-  - src/**
-  - edge/**
-  - fixtures/**
+  - src/components/site/**
+  - src/layouts/BaseLayout.astro
+  - src/lib/navigation.ts
+  - src/lib/theme-mode.ts
+  - src/lib/topics.ts
+  - src/lib/use-theme-mode.ts
+  - src/pages/programs.astro
+  - src/themes/princetronics/**
 ---
 
 # Interactive workbench: design
@@ -92,9 +97,9 @@ is the tag `Beginner`, `Intermediate` or `Advanced`, and is left out when absent
 **Header.** Slim and charcoal, small logo to the left of the menu, no tagline: Raspberry Pi (`/tag/raspberry-pi/`),
 Arduino (`/tag/arduino/`), Programs & Technology (`/programs/`, a new page listing those posts), Learning once it has
 entries, and About. *Posts* leaves the menu; `/posts/` stays, linked as *See all posts*. An item whose page would be
-empty is hidden. On phones the menu is one row under the logo, with *Programs* as the short name, and scrolls sideways
-if Learning makes it too wide. The light/dark switch stays, as an icon at the right end *(my call: the mockup follows
-the device only)*.
+empty is hidden. On phones the menu is one row under the logo, with *Programs* as the short name (also up to 900px, so the
+menu fits beside the logo), and scrolls sideways if Learning makes it too wide, starting where the current item shows.
+The light/dark switch stays, as an icon at the right end *(my call: the mockup follows the device only)*.
 
 ## Post pages
 
@@ -140,9 +145,11 @@ Replaces "no custom CSS rules" in the rebuild design:
 
 - Custom styles live only in the Astro components listed under approach A, scoped to them. Tables and images in a post's
   text come from React and don't get Astro's scope, so the post frame styles those through `:global()` under its own
-  class, and nothing else does.
-- Colours, type and corners come from the theme's tokens, or from `--site-*` colours generated from the same palette where
-  Astryx has no token; a colour written into a component fails a test. The 3D materials are the exception, in one file.
+  class, and nothing else does. `BaseLayout` puts the few page-wide rules, such as the view transition and the `--site-*`
+  colours, inline in the head.
+- Colours and corners come from the theme's tokens, or from `--site-*` colours generated from the same palette where Astryx
+  has no token. A hex value, a colour function, `white` or `black` written into a component fails a test. The 3D materials
+  are the exception, in one file. Type follows the table in `docs/design-language.md`.
 - Text pages keep using Astryx components.
 
 ## Proof it works

@@ -6,7 +6,31 @@ const page = (path: string) => readFileSync(`dist/${path}`, 'utf8');
 const linkedEntries = (html: string) => [...html.matchAll(/href="\/posts\/([^/"]+)\/"/g)].map(([, id]) => id);
 
 const cardsIn = (html: string) => html.match(/<article data-entry-card="true"[\s\S]*?<\/article>/g) ?? [];
+// The header's menu links topics on every page, so what a page itself links is read from here.
+const mainContent = (html: string) => html.slice(html.indexOf('role="main"'), html.indexOf('<footer'));
 const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+describe('menu', () => {
+  it.each([
+    ['tag/arduino/index.html', '/tag/arduino/', 'page'],
+    ['programs/index.html', '/programs/', 'page'],
+    ['learning/index.html', '/learning/', 'page'],
+    ['about/index.html', '/about/', 'page'],
+    ['posts/read-433mhz-codes/index.html', '/tag/arduino/', 'true'],
+    ['posts/pin-your-ci-actions/index.html', '/programs/', 'true'],
+  ])('on %s marks only %s, as "%s"', (path, href, current) => {
+    const nav = page(path).match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const marked = nav.match(/<a[^>]*aria-current[^>]*>/g) ?? [];
+
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toContain(`href="${href}"`);
+    expect(marked[0]).toContain(`aria-current="${current}"`);
+  });
+
+  it.each(['index.html', 'posts/index.html', 'follow/index.html'])('marks nothing on %s', (path) => {
+    expect(page(path)).not.toContain('aria-current');
+  });
+});
 
 describe('home page', () => {
   it("opens with the site's name and the About page's summary", () => {
@@ -38,7 +62,7 @@ describe('home page', () => {
     const html = page('index.html');
     const followIndex = html.indexOf('Follow along');
     expect(html).toContain('aria-label="Filter entries"');
-    expect(html).toContain('href="/tag/arduino/"');
+    expect(mainContent(html)).toContain('href="/tag/arduino/"');
     expect(followIndex).toBeGreaterThan(-1);
     expect(html.indexOf('href="/rss.xml"', followIndex)).toBeGreaterThan(followIndex);
     expect(html.indexOf('href="/follow/"', followIndex)).toBeGreaterThan(followIndex);
@@ -88,7 +112,9 @@ describe('tag pages', () => {
     const html = page('tag/arduino/index.html');
     const island = html.match(/<astro-island\b[^>]*component-export="AstryxSectionPage"[^>]*>/);
     expect(island?.[0]).toContain('client="idle"');
-    expect(html).not.toContain('href="/tag/arduino/"');
+    const content = mainContent(html);
+    expect(content).toContain('href="/tag/');
+    expect(content).not.toContain('href="/tag/arduino/"');
   });
 });
 

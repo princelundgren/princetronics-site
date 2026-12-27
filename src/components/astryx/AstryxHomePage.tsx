@@ -14,7 +14,7 @@ import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { defaultThemeSlug, themes } from '../../astryx-themes';
 import { filterHomeEntries, type HomeFeedFilter, type TopicLink } from '../../lib/entry-cards';
-import { useThemeMode } from '../../lib/theme-mode';
+import { useThemeMode } from '../../lib/use-theme-mode';
 import { AstryxEntryCard, type AstryxEntryCardProps } from './AstryxEntryCard';
 import { AstryxEntryList } from './AstryxEntryList';
 
@@ -27,7 +27,7 @@ export interface AstryxHomePageProps {
 export function AstryxHomePage({ summary, entries, topics }: AstryxHomePageProps) {
   const [filter, setFilter] = useState<HomeFeedFilter>('all');
   const [showAllTopics, setShowAllTopics] = useState(false);
-  const [mode] = useThemeMode();
+  const mode = useThemeMode();
 
   const [featured, ...restEntries] = entries;
   const hasGuides = entries.some((entry) => entry.isGuide) && entries.some((entry) => !entry.isGuide);
