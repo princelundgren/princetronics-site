@@ -129,9 +129,32 @@ const level = levelOf(tags);
     padding: 30px 30px 0;
   }
 
-  /* The width the wires are measured against. */
+  /* Block, so that a photo beside the text has text to float past; also the width the wires are measured against. */
   .post-frame :global([data-html-body]) {
+    display: block;
     container-type: inline-size;
+  }
+
+  /* Astryx's paragraphs are inline until a flex parent blocks them. */
+  .post-frame :global([data-html-body] > p) {
+    display: block;
+  }
+
+  .post-frame :global([data-html-body] > * + *) {
+    margin-top: var(--spacing-4);
+  }
+
+  @container (min-width: 600px) {
+    .post-frame :global([data-html-body] img[src$='#beside']) {
+      --photo-max-width: 320px;
+      float: right;
+      margin: 6px 0 14px 28px;
+    }
+
+    .post-frame :global([data-html-body] > :is(h2, h3, h4, hr)),
+    .post-frame :global([data-html-body] > :has(table, img:not([src$='#beside']))) {
+      clear: both;
+    }
   }
 
   .post-frame :global(table[data-wiring]) {

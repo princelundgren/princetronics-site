@@ -34,6 +34,10 @@ describe('post pages', () => {
     expect(table).toContain('--wire:var(--site-wire-red)');
   });
 
+  it('keeps the #beside mark at the end of a photo address, which the float depends on', () => {
+    expect(page('posts/read-433mhz-codes/index.html')).toMatch(/<img[^>]*src="[^"]*receiver\.jpg#beside"/);
+  });
+
   it('has none of the removed blocks and embeds post videos in-page', () => {
     const guideHtml = page('posts/read-433mhz-codes/index.html');
     const plainHtml = page('posts/pin-your-ci-actions/index.html');

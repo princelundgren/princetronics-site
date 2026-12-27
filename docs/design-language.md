@@ -55,10 +55,12 @@ stay under about 85 characters.
 The menu item for the page you are on has a sky line under it and white text; on a post, its topic's item does too.
 Hover and keyboard focus draw the same line.
 
-## Wires in a post
+## Wires and photos in a post
 
 - A two-column table headed *Pin* or *Pins* is drawn as wires on the side colour, with a plug at each end: ground black,
   power red, and the other wires in turn orange, yellow, green and blue.
+- A photo marked `#beside` sits to the right of the text, up to 320px wide; in a text column narrower than 600px it
+  stands on its own.
 
 ## Site colours
 

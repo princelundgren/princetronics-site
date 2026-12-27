@@ -120,7 +120,7 @@ export const mdxComponents = {
       loading="lazy"
       decoding="async"
       style={{
-        maxWidth: '100%',
+        maxWidth: 'var(--photo-max-width, 100%)',
         height: 'auto',
         borderRadius: 'var(--radius-container)',
         display: 'block',
