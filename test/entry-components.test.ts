@@ -2,6 +2,7 @@ import type { experimental_AstroContainer as AstroContainer } from 'astro/contai
 import { beforeAll, describe, expect, it } from 'vitest';
 import EntryDemo from '../src/components/EntryDemo.astro';
 import PartsList from '../src/components/PartsList.astro';
+import { partsTally } from '../src/components/astryx/AstryxPartsList';
 import { createReactContainer } from './astro-container';
 
 let container: AstroContainer;
@@ -23,6 +24,21 @@ describe('PartsList', () => {
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toContain('Jumper wires');
     expect(html).toContain('×3');
+  });
+
+  it('counts the ticked parts under one What you’ll need heading', async () => {
+    const html = await render([
+      { name: 'Arduino Uno', quantity: 1 },
+      { name: 'Jumper wires', quantity: 3 },
+    ]);
+
+    expect(html.match(/<h2[^>]*>What you’ll need<\/h2>/g)).toHaveLength(1);
+    expect(html.replaceAll('<!-- -->', '')).toContain('0 of 2');
+  });
+
+  it('says Ready to build! once every part is ticked', () => {
+    expect(partsTally(1, 2)).toBe('1 of 2');
+    expect(partsTally(2, 2)).toBe('Ready to build!');
   });
 
   it('shows a price when one is given', async () => {

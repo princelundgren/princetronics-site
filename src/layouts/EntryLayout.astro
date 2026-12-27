@@ -1,10 +1,8 @@
 ---
 import { type CollectionEntry, getEntry } from 'astro:content';
-import { Heading } from '@astryxdesign/core/Heading';
 import { AstryxEntryFrame, type RelatedLink, type TagLink } from '../components/astryx/AstryxEntryFrame';
 import { AstryxHtml } from '../components/astryx/AstryxHtml';
 import { AstryxPageLightbox } from '../components/astryx/AstryxPageLightbox';
-import { AstryxTheme } from '../components/astryx/AstryxTheme';
 import EntryDemo from '../components/EntryDemo.astro';
 import PartsList from '../components/PartsList.astro';
 import { monthYear } from '../lib/dates';
@@ -74,9 +72,6 @@ const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
       guide && guideBody ? (
         <>
           <AstryxHtml html={guideBody.intro} />
-          <AstryxTheme>
-            <Heading level={2} id="what-youll-need">What you’ll need</Heading>
-          </AstryxTheme>
           <PartsList parts={guide.parts} tools={guide.tools} />
           <AstryxHtml html={guideBody.steps} />
         </>

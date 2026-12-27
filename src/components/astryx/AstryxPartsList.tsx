@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
 import { Divider } from '@astryxdesign/core/Divider';
 import { HStack } from '@astryxdesign/core/HStack';
-import { Icon } from '@astryxdesign/core/Icon';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { Theme } from '@astryxdesign/core/theme';
@@ -28,30 +27,37 @@ const shopUrl = (whereToBuy: string) => {
   }
 };
 
+/** The count beside the parts heading: how many are ticked, and `Ready to build!` once all of them are. */
+export function partsTally(ready: number, total: number): string {
+  return ready === total ? 'Ready to build!' : `${ready} of ${total}`;
+}
+
+/** The parts to tick off and the tools. Ticks are kept only while the page is open. */
 export function AstryxPartsList({ parts, tools }: AstryxPartsListProps) {
   const [checked, setChecked] = useState<string[]>([]);
   const mode = useThemeMode();
 
   return (
     <Theme theme={themes[defaultThemeSlug]} mode={mode}>
-      <Card variant="default" elevation="low" padding={5} data-parts-list="true">
-        <VStack gap={4}>
-          <HStack justify="between" align="center" wrap="wrap" gap={2}>
-            <HStack gap={2} align="center">
-              <Icon icon="wrench" size="sm" />
-              <Text weight="semibold">Bill of materials</Text>
-              <Badge label={parts.length} />
-            </HStack>
-            <HStack gap={2} align="center">
-              <Text type="supporting" color="secondary">
-                {checked.length} of {parts.length} ready
-              </Text>
-              {checked.length > 0 && (
-                <Button label="Reset" variant="ghost" size="sm" onClick={() => setChecked([])} />
-              )}
-            </HStack>
+      <Card
+        variant="transparent"
+        padding={0}
+        data-parts-list="true"
+        data-ready={checked.length === parts.length ? 'true' : undefined}
+      >
+        <HStack justify="between" align="center" wrap="wrap" gap={2} data-parts-head="true">
+          <Heading level={2} id="what-youll-need">
+            What you’ll need
+          </Heading>
+          <HStack gap={1} align="center">
+            <Text type="supporting" aria-live="polite">
+              {partsTally(checked.length, parts.length)}
+            </Text>
+            {checked.length > 0 && <Button label="Reset" variant="ghost" size="sm" onClick={() => setChecked([])} />}
           </HStack>
+        </HStack>
 
+        <VStack gap={4} paddingInline={4} paddingBlock={3}>
           <CheckboxList
             label="Parts needed"
             isLabelHidden
@@ -68,7 +74,7 @@ export function AstryxPartsList({ parts, tools }: AstryxPartsListProps) {
                 <CheckboxListItem
                   key={`${part.name}-${index}`}
                   value={String(index)}
-                  label={part.name}
+                  label={<Text>{part.name}</Text>}
                   description={
                     hasDetails ? (
                       <Text type="supporting" color="secondary">
