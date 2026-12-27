@@ -55,11 +55,16 @@ stay under about 85 characters.
 The menu item for the page you are on has a sky line under it and white text; on a post, its topic's item does too.
 Hover and keyboard focus draw the same line.
 
+## Wires in a post
+
+- A two-column table headed *Pin* or *Pins* is drawn as wires on the side colour, with a plug at each end: ground black,
+  power red, and the other wires in turn orange, yellow, green and blue.
+
 ## Site colours
 
 Where Astryx has no token, the theme's palette is also declared as `--site-*` properties, in
 `src/themes/princetronics/siteColours.ts`: charcoal and the text on it, sky and the text on it, the workbench and its
-keys, the *ready* green, and the wire colours.
+keys, the *ready* green, the wire colours and their plugs.
 
 ## Styling rule
 
@@ -75,5 +80,5 @@ their own, scoped, with colours and corners from the theme's tokens or `--site-*
 ## Changing it
 
 Edit the theme file, run `npm run theme:build` and commit what it generates. CI fails when the two differ, or when
-body, quiet, link, button or footer text, text on the *ready* green, or the focus ring on charcoal, drops below WCAG
-AA contrast.
+body, quiet, link, button, menu or footer text, light text on the workbench, dark text on sky or on the *ready* green,
+a wire or plug on the side background, or the focus ring on charcoal drops below WCAG AA contrast.

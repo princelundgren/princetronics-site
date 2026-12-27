@@ -8,6 +8,7 @@ governs:
   - src/lib/more-posts.ts
   - src/lib/navigation.ts
   - src/lib/theme-mode.ts
+  - src/lib/wiring.ts
   - src/lib/topics.ts
   - src/lib/use-theme-mode.ts
   - src/pages/programs.astro
@@ -111,8 +112,8 @@ The light/dark switch stays, as an icon at the right end *(my call: the mockup f
 - *What you'll need* exists once in the page: in the sidebar on wide screens, staying in view while reading when it fits
   the window; above the steps on phones. It counts what is ticked, up to *Ready to build!*
 - A table with two columns, at least one headed with *Pin* or *Pins*, is drawn as wires. Its text stays a real table.
-  Ground is black, power (`5V`, `3.3V`, `VCC`) red, and other wires take turns through the remaining colours. Wires draw
-  themselves once, when reached.
+  Ground is black, power (`5V`, `3.3V`, `3V3`, `VCC`) red, and other wires take turns through the remaining colours.
+  Wires draw themselves once, when reached.
 - A thin line in the header shows reading progress. On phones, where the header scrolls away, it stays at the top of the
   window.
 - A photo sits beside the text on wide screens when its address in the post ends in `#beside`, which works for addresses

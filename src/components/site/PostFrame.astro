@@ -129,6 +129,89 @@ const level = levelOf(tags);
     padding: 30px 30px 0;
   }
 
+  /* The width the wires are measured against. */
+  .post-frame :global([data-html-body]) {
+    container-type: inline-size;
+  }
+
+  .post-frame :global(table[data-wiring]) {
+    table-layout: fixed;
+    background: var(--color-background-muted);
+    border-radius: var(--radius-container);
+  }
+
+  .post-frame :global(table[data-wiring] :is(tr, th, td)) {
+    background: transparent;
+    border: 0;
+  }
+
+  .post-frame :global(table[data-wiring] :is(th, td)) {
+    padding: 10px 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .post-frame :global(table[data-wiring] th) {
+    padding-block: 14px 4px;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  .post-frame :global(table[data-wiring] th:first-child) {
+    width: 72%;
+  }
+
+  .post-frame :global(table[data-wiring] :is(th, td):last-child) {
+    text-align: end;
+  }
+
+  .post-frame :global(table[data-wiring] tr:last-child td) {
+    padding-bottom: 18px;
+  }
+
+  .post-frame :global(table[data-wiring] td) {
+    font-weight: 600;
+  }
+
+  /* The wire runs in the end of the first cell, which the padding keeps clear of text. */
+  .post-frame :global(table[data-wiring] td:first-child) {
+    position: relative;
+    padding-inline-end: 44cqi;
+  }
+
+  .post-frame :global(table[data-wiring] td:first-child::before),
+  .post-frame :global(table[data-wiring] td:first-child::after) {
+    content: '';
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    width: 42cqi;
+    translate: 0 -50%;
+  }
+
+  .post-frame :global(table[data-wiring] td:first-child::before) {
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: var(--wire);
+  }
+
+  /* The last row's extra bottom padding would pull its wire below the text. */
+  .post-frame :global(table[data-wiring] tr:last-child td:first-child::before),
+  .post-frame :global(table[data-wiring] tr:last-child td:first-child::after) {
+    top: calc(50% - 4px);
+  }
+
+  /* A plug at each end. */
+  .post-frame :global(table[data-wiring] td:first-child::after) {
+    height: 13px;
+    background:
+      linear-gradient(var(--site-plug) 0 0) left / 18px 100% no-repeat,
+      linear-gradient(var(--site-plug) 0 0) right / 18px 100% no-repeat;
+  }
+
   .intro,
   .steps {
     display: grid;
@@ -259,6 +342,23 @@ const level = levelOf(tags);
   }
 
   @media (max-width: 600px) {
+    .post-frame :global(table[data-wiring] :is(th, td)) {
+      padding-inline: 12px;
+    }
+
+    .post-frame :global(table[data-wiring] th:first-child) {
+      width: 66%;
+    }
+
+    .post-frame :global(table[data-wiring] td:first-child) {
+      padding-inline-end: 30cqi;
+    }
+
+    .post-frame :global(table[data-wiring] td:first-child::before),
+    .post-frame :global(table[data-wiring] td:first-child::after) {
+      width: 28cqi;
+    }
+
     .post-frame {
       width: 100%;
       margin: 0;

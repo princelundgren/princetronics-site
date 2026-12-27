@@ -4,6 +4,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { type Components, toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
+import { markWiring } from '../../lib/wiring';
 import { mdxComponents } from './AstryxMdx';
 import { AstryxTheme } from './AstryxTheme';
 
@@ -15,7 +16,7 @@ export interface AstryxHtmlProps {
 
 export function AstryxHtml({ html }: AstryxHtmlProps) {
   if (!html.trim()) return null;
-  const tree = parser.parse(html);
+  const tree = markWiring(parser.parse(html));
   return (
     <AstryxTheme>
       <VStack gap={4} data-html-body="true">

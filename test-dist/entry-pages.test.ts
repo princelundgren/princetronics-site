@@ -25,6 +25,15 @@ describe('post pages', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
+  it('marks the pin table for wires and keeps it a real table', () => {
+    const table = page('posts/read-433mhz-codes/index.html').match(/<table[^>]*>[\s\S]*?<\/table>/)?.[0] ?? '';
+
+    expect(table).toMatch(/^<table[^>]*data-wiring="true"/);
+    expect(table).toMatch(/<th[\s>][\s\S]*Arduino Pin/);
+    expect(table).toMatch(/<td[\s>][\s\S]*GND/);
+    expect(table).toContain('--wire:var(--site-wire-red)');
+  });
+
   it('has none of the removed blocks and embeds post videos in-page', () => {
     const guideHtml = page('posts/read-433mhz-codes/index.html');
     const plainHtml = page('posts/pin-your-ci-actions/index.html');

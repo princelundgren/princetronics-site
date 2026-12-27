@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, HTMLAttributes, ImgHTMLAttributes, OlHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, HTMLAttributes, ImgHTMLAttributes, OlHTMLAttributes, ReactNode, TdHTMLAttributes } from 'react';
 import { Blockquote } from '@astryxdesign/core/Blockquote';
 import { Code } from '@astryxdesign/core/Code';
 import { Divider } from '@astryxdesign/core/Divider';
@@ -45,8 +45,8 @@ export const mdxComponents = {
   ),
   hr: () => <Divider />,
   blockquote: ({ children }: { children?: ReactNode }) => <Blockquote>{children}</Blockquote>,
-  table: ({ children }: { children?: ReactNode }) => (
-    <Table dividers="rows" isStriped hasHover>
+  table: ({ children, 'data-wiring': wiring }: { children?: ReactNode; 'data-wiring'?: string }) => (
+    <Table dividers="rows" isStriped hasHover data-wiring={wiring}>
       {children}
     </Table>
   ),
@@ -54,7 +54,7 @@ export const mdxComponents = {
   tbody: ({ children }: { children?: ReactNode }) => <TableBody>{children}</TableBody>,
   tr: ({ children }: { children?: ReactNode }) => <TableRow>{children}</TableRow>,
   th: ({ children }: { children?: ReactNode }) => <TableHeaderCell>{children}</TableHeaderCell>,
-  td: ({ children }: { children?: ReactNode }) => <TableCell>{children}</TableCell>,
+  td: ({ children, style }: TdHTMLAttributes<HTMLTableCellElement>) => <TableCell style={style}>{children}</TableCell>,
   ul: ({ children }: HTMLAttributes<HTMLUListElement>) => (
     <ul
       style={{

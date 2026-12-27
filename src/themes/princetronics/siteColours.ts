@@ -12,6 +12,7 @@ const colours = {
   'key-edge': palette.keyEdge,
   workbench: palette.workbench,
   ready: palette.ready,
+  plug: lightDark(palette.charcoal, palette.softDark),
   'wire-black': lightDark(palette.wireBlack, palette.wireBlackDark),
   'wire-red': lightDark(palette.wireRed, palette.wireRedDark),
   'wire-orange': lightDark(palette.wireOrange, palette.wireOrangeDark),

@@ -48,6 +48,11 @@ describe('design language contrast', () => {
       expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
 
+    it(`the plugs show on the muted background in ${scheme} mode`, () => {
+      const background = tokenColour('--color-background-muted', scheme);
+      expect(contrastRatio(siteColour('--site-plug', scheme), background)).toBeGreaterThanOrEqual(3);
+    });
+
     for (const wire of wires) {
       it(`the ${wire} wire shows on the muted background in ${scheme} mode`, () => {
         const background = tokenColour('--color-background-muted', scheme);
