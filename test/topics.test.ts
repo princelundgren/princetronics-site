@@ -24,14 +24,13 @@ describe('topics', () => {
 });
 
 describe('menu', () => {
-  it('leaves out a topic without posts, and Learning without entries', () => {
-    expect(menuItems(posts, false).map((item) => item.label)).toEqual(['Arduino', 'About']);
-    expect(menuItems(posts, true).map((item) => item.label)).toEqual(['Arduino', 'Learning', 'About']);
+  it('leaves out a topic without posts', () => {
+    expect(menuItems(posts).map((item) => item.label)).toEqual(['Arduino', 'About']);
   });
 
   it('lists every topic in menu order, with its link and short name', () => {
     const everyTopic = [{ data: { tags: ['CI'] } }, ...posts, { data: { tags: ['raspberry pi'] } }];
-    expect(menuItems(everyTopic, false).slice(0, 3)).toEqual([
+    expect(menuItems(everyTopic).slice(0, 3)).toEqual([
       { label: 'Raspberry Pi', shortLabel: 'Raspberry Pi', href: '/tag/raspberry-pi/' },
       { label: 'Arduino', shortLabel: 'Arduino', href: '/tag/arduino/' },
       { label: 'Programs & Technology', shortLabel: 'Programs', href: '/programs/' },
@@ -39,7 +38,7 @@ describe('menu', () => {
   });
 
   it('marks the page itself as "page" and a post\'s topic as "true"', () => {
-    expect(menuItems(posts, false, '/about/').find((item) => item.href === '/about/')?.current).toBe('page');
-    expect(menuItems(posts, false, '/posts/x/', ['arduino'])[0]?.current).toBe('true');
+    expect(menuItems(posts, '/about/').find((item) => item.href === '/about/')?.current).toBe('page');
+    expect(menuItems(posts, '/posts/x/', ['arduino'])[0]?.current).toBe('true');
   });
 });

@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
-import { commentFileSchema, learningSchema, makePostSchema } from '../src/lib/schemas';
+import { commentFileSchema, makePostSchema } from '../src/lib/schemas';
 
 const imageStub = () => z.string();
 const postSchema = makePostSchema(imageStub);
@@ -98,15 +98,6 @@ describe('post schema', () => {
 
     expect(parsed.draft).toBe(false);
     expect(parsed.tags).toEqual([]);
-  });
-});
-
-describe('learning schema', () => {
-  const entry = { id: 'mdn', title: 'MDN', url: 'https://developer.mozilla.org/', type: 'guide', topic: 'Web', why: 'Reference.' };
-
-  it('url takes only a web link', () => {
-    expect(learningSchema.safeParse(entry).success).toBe(true);
-    expect(learningSchema.safeParse({ ...entry, url: 'javascript:alert(1)' }).success).toBe(false);
   });
 });
 

@@ -64,7 +64,7 @@ published. Everything other sites already link to must keep working.
 
 ## Content model
 
-Two collections (`posts`, `learning`), tag pages and four standalone pages. Post pages follow
+One post collection (`posts`), tag pages and standalone pages. Post pages follow
 `2026-12-27-interactive-workbench-design.md`; the others look like the approved mockup (`mockups/project-pages.html`,
 kept next to this document; its text is invented). *Look* says how.
 
@@ -96,8 +96,6 @@ estimate, and no "← Posts" link above the title.
       and downloads sit in the step they belong to.
     - No "On this page" list *(my call: the approved page has none)*.
   - Adding a guide to a post therefore never changes its URL.
-- **learning** (`/learning/`): a data collection of recommended guides, open-source projects and courses (title, URL,
-  type, topic, one-line why). Rendered as one page grouped by topic, not as posts.
 - **Tag pages** (`/tag/<tag>/`) list everything with that tag, as cards. Every published tag's page is served at that
   path; WordPress used the same one, so an old tag link whose slug is unchanged needs no redirect.
 - **Programs** (`/programs/`) lists the posts tagged neither `Arduino` nor `Raspberry Pi`, as cards.
@@ -116,8 +114,7 @@ estimate, and no "← Posts" link above the title.
   - Old comments are rendered with `id="comment-<WordPress id>"`, so old `#comment-NNN` links still land on the right
     comment.
 
-**Navigation:** Raspberry Pi · Arduino · Programs & Technology · Learning · About. A topic appears once it has a post,
-and Learning once it has entries *(my call)*. `/posts/` is not in the menu. The header and footer are in *Look*.
+**Navigation:** Raspberry Pi · Arduino · Programs & Technology · About. A topic appears once it has a post. `/posts/` is not in the menu. The header and footer are in *Look*.
 
 **Home:** the workbench of `2026-12-27-interactive-workbench-design.md`, complete as HTML. The opening is the bench, a
 picture until the 3D one loads, with the greeting, name and summary from `pages/home.md` (the summary is also the page's
@@ -220,7 +217,7 @@ Built with Meta's Astryx design system (`@astryxdesign/core`), rendered through 
   - The CloudFront Function template: the `index.html` lookup, host handling and the rule engine.
   - The infrastructure code, the URL-check tool and the "Content fix" issue template.
   - It contains no account IDs, secrets, content, redirect data or DNS details.
-- **Content repo (private):** Markdown and MDX, images and uploads, the learning list, the stripped comments, site
+- **Content repo (private):** Markdown and MDX, images and uploads, the stripped comments, site
   config, the operational notes (DNS records, registrar, AWS accounts), and the deploy workflow.
   - **CI**, in two jobs:
     1. **Build job, with no AWS access:** check out the platform at a pinned commit SHA with its lockfile, build, run
@@ -256,7 +253,6 @@ Built with Meta's Astryx design system (`@astryxdesign/core`), rendered through 
   ```
   <CONTENT_DIR>/
     posts/<slug>.md|mdx            images beside it: posts/<slug>/...
-    learning.json                  array of learning entries, each with an `id`
     pages/about.md, pages/follow.md
     pages/home.md                  title, greeting, name, summary, portrait, portraitAlt; the body is About me
     pages/home/...                 the portrait

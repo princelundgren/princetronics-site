@@ -144,7 +144,7 @@ describe('viewer-request', () => {
   });
 
   it('adds a missing trailing slash', () => {
-    expectRedirect(WWW, '/learning', 'https://www.princetronics.com/learning/');
+    expectRedirect(WWW, '/about', 'https://www.princetronics.com/about/');
     expectServed(WWW, '/rss.xml', '/rss.xml');
     expectServed(WWW, '/_astro/a.css', '/_astro/a.css');
   });

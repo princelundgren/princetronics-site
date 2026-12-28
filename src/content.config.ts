@@ -1,11 +1,11 @@
 import { join } from 'node:path';
 import { defineCollection, reference } from 'astro:content';
-import { file, glob, type Loader } from 'astro/loaders';
+import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { checkCommentFilesHaveEntries } from './lib/comment-files';
 import { resolveContentDir } from './lib/content-dir';
 import { withoutDrafts } from './lib/without-drafts';
-import { commentFileSchema, learningSchema, makePageSchema, makePostSchema } from './lib/schemas';
+import { commentFileSchema, makePageSchema, makePostSchema } from './lib/schemas';
 
 const contentDir = resolveContentDir(process.env, process.cwd());
 checkCommentFilesHaveEntries(contentDir);
@@ -23,11 +23,6 @@ const posts = defineCollection({
     }),
 });
 
-const learning = defineCollection({
-  loader: file(join(contentDir, 'learning.json')),
-  schema: learningSchema,
-});
-
 const pages = defineCollection({
   loader: glob({ base: join(contentDir, 'pages'), pattern: '*.md' }),
   schema: ({ image }) => makePageSchema(image),
@@ -38,4 +33,4 @@ const comments = defineCollection({
   schema: commentFileSchema,
 });
 
-export const collections = { posts, learning, pages, comments };
+export const collections = { posts, pages, comments };

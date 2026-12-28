@@ -12,7 +12,6 @@ describe('menu', () => {
   it.each([
     ['tag/arduino/index.html', '/tag/arduino/', 'page'],
     ['programs/index.html', '/programs/', 'page'],
-    ['learning/index.html', '/learning/', 'page'],
     ['about/index.html', '/about/', 'page'],
     ['posts/read-433mhz-codes/index.html', '/tag/arduino/', 'true'],
     ['posts/pin-your-ci-actions/index.html', '/programs/', 'true'],
@@ -31,10 +30,10 @@ describe('menu', () => {
 });
 
 describe('home page', () => {
-  it('links Learning in the navigation when the learning list has entries, and keeps the light/dark switch', () => {
+  it('does not link Learning in the navigation and keeps the light/dark switch', () => {
     const html = page('index.html');
 
-    expect(html.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0]).toContain('href="/learning/"');
+    expect(html.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0]).not.toContain('href="/learning/"');
     expect(html).toContain('Dark mode');
   });
 });
@@ -97,10 +96,7 @@ describe('programs page', () => {
 });
 
 describe('learning page', () => {
-  it('groups the learning list by topic', () => {
-    const html = page('learning/index.html');
-
-    expect(html).toMatch(/<h2[^>]*>Electronics<\/h2>[\s\S]*Getting started with Arduino/);
-    expect(html).toMatch(/<h2[^>]*>Web<\/h2>[\s\S]*Astro/);
+  it('is not built', () => {
+    expect(existsSync('dist/learning/index.html')).toBe(false);
   });
 });

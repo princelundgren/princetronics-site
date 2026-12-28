@@ -113,10 +113,9 @@ A post's topic comes from its tags: `Arduino`, `Raspberry Pi`, or *Programs & Te
 is the tag `Beginner`, `Intermediate` or `Advanced`, and is left out when absent. A post with both boards counts as both.
 
 **Header.** Slim and charcoal, small logo to the left of the menu, no tagline: Raspberry Pi (`/tag/raspberry-pi/`),
-Arduino (`/tag/arduino/`), Programs & Technology (`/programs/`, a new page listing those posts), Learning once it has
-entries, and About. *Posts* leaves the menu; `/posts/` stays, linked as *See all posts*. An item whose page would be
+Arduino (`/tag/arduino/`), Programs & Technology (`/programs/`, a new page listing those posts), and About. *Posts* leaves the menu; `/posts/` stays, linked as *See all posts*. An item whose page would be
 empty is hidden. On phones the menu is one row under the logo, with *Programs* as the short name (also up to 900px, so the
-menu fits beside the logo), and scrolls sideways if Learning makes it too wide, starting where the current item shows.
+menu fits beside the logo), and scrolls sideways if the menu is wider than the screen, starting where the current item shows.
 The light/dark switch stays, as an icon at the right end *(my call: the mockup follows the device only)*.
 
 ## Post pages

@@ -54,16 +54,6 @@ export function makePostSchema<T extends z.ZodType>(image: ImageField<T>) {
   });
 }
 
-/** One entry of `learning.json`. */
-export const learningSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  url: z.httpUrl(),
-  type: z.enum(['guide', 'open-source', 'course']),
-  topic: z.string(),
-  why: z.string(),
-});
-
 /** Frontmatter of a page in `pages/`. Only `home.md` has the fields past `summary`; `requireHomePage` requires them. */
 export function makePageSchema<T extends z.ZodType>(image: ImageField<T>) {
   return z.object({
@@ -91,4 +81,3 @@ export const commentFileSchema = z.object({
 
 export type Comment = z.infer<typeof commentSchema>;
 export type Guide = z.infer<typeof guideSchema>;
-export type LearningEntry = z.infer<typeof learningSchema>;
