@@ -55,8 +55,13 @@ The front page is read from further off, so its headings are larger:
 
 ## The workbench
 
-The top of the front page is dark in light and dark mode alike: a picture of the bench, faded into the workbench colour
-behind the words, which are white, silver and sky. Its buttons are keys that sink when pressed; *Build it* is sky.
+The top of the front page is dark in light and dark mode alike: the bench, faded into the workbench colour behind the
+words, which are white, silver and sky. Its buttons are keys that sink when pressed; *Build it* is sky.
+
+The bench is a still picture until the live 3D one takes its place. The intro ends in the still's framing, and the
+page's layout doesn't move. The stills are captures of the 3D scene: take them again when the scene or its opening
+camera changes. The 3D materials' colours are in `src/scripts/bench/materials.ts`, the one file outside the theme that
+has any.
 
 ## Shape and pictures
 
@@ -89,7 +94,11 @@ Hover and keyboard focus draw the same line.
 - Cards and *About me* rise into place when reached; what is already in the window is left alone.
 - Filtered cards slide to their new places.
 - The dots beside the tour mark the stop in view.
-- With reduced motion, nothing moves and the tour is a plain list.
+- On the bench, parts drop in, wires grow and the LED blinks. A claimed part lifts under the mouse, the camera leans
+  towards a pressed one and drifts after the pointer, and scrolling moves it from part to part.
+- Sound plays only after a press, and nothing flashes more than three times a second.
+- With reduced motion, nothing moves and the tour is a plain list; a pressed part still shows its result. A change of
+  the setting is followed while the page is open.
 
 ## Site colours
 

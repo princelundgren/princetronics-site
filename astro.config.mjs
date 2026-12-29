@@ -23,7 +23,13 @@ export default defineConfig({
   build: { format: 'directory' },
   prefetch: true,
   publicDir: join(contentDir, 'public'),
-  vite: { build: { cssTarget: 'safari18' } },
+  vite: {
+    build: {
+      cssTarget: 'safari18',
+      // The bundled libraries' licences ask for their notices to go with the code.
+      rolldownOptions: { output: { comments: { legal: true } } },
+    },
+  },
   integrations: [mdx(), react(), sitemap()],
   markdown: {
     shikiConfig: {

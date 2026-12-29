@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scriptSizes } from './script-size';
 
@@ -90,5 +91,16 @@ describe('script', () => {
     expect(initial).toBeLessThanOrEqual(70 * 1024);
     expect(total).toBeLessThanOrEqual(240 * 1024);
     expect(sources.filter((source) => source.includes('react-dom'))).toEqual([]);
+  });
+
+  it('keeps the bundled libraries’ licence notices', () => {
+    const scripts = readdirSync('dist/_astro')
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => readFileSync(join('dist/_astro', file), 'utf8'))
+      .join('\n');
+
+    expect(scripts).toMatch(/Three\.js Authors/);
+    expect(scripts).toMatch(/GreenSock/);
+    expect(scripts).toMatch(/@license React/);
   });
 });

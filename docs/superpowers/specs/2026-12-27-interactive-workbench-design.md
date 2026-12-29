@@ -1,6 +1,6 @@
 ---
-status: building
-verified: 2026-12-27
+status: live
+verified: 2026-12-28
 governs:
   - src/assets/bench-*.webp
   - src/components/site/**
@@ -13,7 +13,9 @@ governs:
   - src/lib/theme-mode.ts
   - src/lib/wiring.ts
   - src/pages/index.astro
+  - src/scripts/bench/**
   - src/scripts/home.ts
+  - src/scripts/load-bench.ts
   - src/scripts/post.ts
   - src/lib/topics.ts
   - src/lib/use-theme-mode.ts
@@ -66,17 +68,23 @@ and the LED blinks.
 
 | Part | Button | What it does |
 |---|---|---|
-| `led` | Blink it | Blinks five times, then stays on |
+| `led` | Blink it | Blinks five times, then stays on (with reduced motion, each press switches it on or off) |
 | `dice` | Roll it | Shakes, then shows 1 to 6 |
-| `buzzer` | Play it | Plays eight notes written for the site, not the Mario theme |
+| `buzzer` | Play it | Plays eight notes written for the site, not the Mario theme, and lights the seven LEDs on a press (unless motion is reduced) |
 | `sound` | Clap | Lights four to seven of the seven LEDs |
 | `radio` | Send it | Shows a received code |
 
 In the opening view the camera leans towards the pressed part and back. On wide screens a small Serial Monitor prints
 the result.
 
+A press while a part's animation still runs restarts neither its light nor its rings, so that presses in a row never
+flash faster; a roll in progress finishes. The result of the visitor's own press, never the tour's, is announced to
+screen readers at every width, from a status line that isn't shown; the Serial Monitor only repeats it, and is hidden
+from them.
+
 **Tour.** Scrolling moves the camera from part to part. Each stop shows the post's topic, level, date, title and
-summary, the part's button, and *Build it*, which opens the post. Dots at the side jump between stops on wide screens.
+summary, the part's button, and *Build it*, which opens the post. Dots at the side jump between stops on wide screens. A
+stop runs its part when the scrolling stays on it, so a jump runs only the part landed on.
 
 **Posts.** Every post as a card, newest first, with topic filters. The cards here are plain Astro ones around a real
 link: an Astryx `ClickableCard` only reacts to a mouse once React has loaded, and this page loads none. **About me**
@@ -129,12 +137,14 @@ The light/dark switch stays, as an icon at the right end *(my call: the mockup f
 
 ## Motion
 
-- **GSAP** (scrolling, filters) and **Three.js** (the bench), both bundled and served from the site. Three.js is MIT.
-  GSAP is not open source, but its standard licence allows free use on any website; what it forbids is building a visual
-  animation tool that competes with Webflow's.
+- **GSAP** (scrolling, filters) and **Three.js** (the bench), both bundled and served from the site, with their licence
+  notices, and React's, kept in the built files. Three.js is MIT. GSAP is not open source, but its standard licence
+  allows free use on any website; what it forbids is building a visual animation tool that competes with Webflow's.
 - Pages fade into each other with the browser's own view transitions. The rule sits inline in the page head: loaded
   from a stylesheet, it failed in 10 of 18 navigations in Chromium.
-- With reduced motion: no camera moves, no entrances, no fades. Pressing a part still shows its result.
+- With reduced motion: no camera moves, no entrances, no fades. Pressing a part in the opening still shows its result
+  beside the bench; the stops below become a plain list without repeat part buttons, since the bench stays at the top of
+  the page. A change of the setting while the page is open rebuilds the bench with it.
 - Nothing flashes more than three times a second, and the 3D stops drawing when nothing moves or it is off screen.
 
 ## Speed
@@ -145,9 +155,11 @@ Three.js 153 KB.
 - **Budget:** at most 240 KB on the front page, of which at most 70 KB loads before the bench. The front page
   loads no React. A test on the built site fails above either number.
 - The opening shows a still picture of the bench at once. The 3D loads when the page is idle and replaces it in the same
-  place, so nothing jumps.
+  spot: the intro ends in the still's framing, and the page's layout doesn't move.
 - The still picture stays when WebGL is missing, the 3D fails to load, or the visitor's browser asks to save data. The
   part buttons are then hidden, and the stops become a plain list of the five posts.
+- A button pressed before the 3D arrives takes effect when it does, without sound: a tune that starts seconds after
+  the press would be sound nobody asked for then.
 
 ## Styling rule
 
