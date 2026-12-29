@@ -22,8 +22,8 @@ export function AstryxShell({ children }: AstryxShellProps) {
           content={children}
           footer={
             <footer>
-              <Section variant="section" dividers={['top']} padding={0}>
-                <Layout height="auto" contentWidth={960}>
+              <Section variant="charcoal" padding={0}>
+                <Layout height="auto" contentWidth={1040}>
                   <VStack gap={3} paddingBlock={6} paddingInline={4}>
                     <nav aria-label="Footer">
                       <HStack gap={5} wrap="wrap">

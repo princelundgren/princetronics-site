@@ -29,6 +29,9 @@ CONTENT_DIR=../path/to/content npm run dev
 - `npm test`: unit and component tests (`test/`)
 - `npm run test:dist`: builds, then tests the built site (`test-dist/`)
 - `npm run check`: `astro check`
+- `npm run theme:build`: regenerate the theme's CSS, JavaScript and types after editing
+  `src/themes/princetronics/princetronicsTheme.ts`; commit the result
+- `npm run theme:check`: fails when those files don't match the theme
 - `npm run astryx -- doctor --built .`: verify Astryx theme, props, and stylesheet hygiene against the built site
 - `npx vitest run test/<file>.test.ts`: one test file
 - `npm run url-check -- --inventory <file> --dist dist --function edge-dist/viewer-request.js`: every inventory URL
@@ -59,6 +62,8 @@ A CDK app with its own package (`cd infra && npm ci`). Synth reads the viewer-re
 - Old comments are plain text: never `set:html`, never author links.
 - No third-party scripts or cookies, except privacy-enhanced `youtube-nocookie.com` embeds for project demo videos.
   First-party JavaScript, Astro prefetch, and hydrated React/Astryx islands are allowed.
+- Colours, type, shapes and wording follow `docs/design-language.md`; change colours, type and shapes in the
+  PrinceTronics theme it names, never on one page.
 - The design is `docs/superpowers/specs/2026-11-05-princetronics-rebuild-design.md`; change it with the code it
   describes.
 - CI runs on GitHub-hosted runners, actions pinned to full commit SHAs, with a read-only token. The AI review

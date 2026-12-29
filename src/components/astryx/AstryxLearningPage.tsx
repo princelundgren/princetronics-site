@@ -30,7 +30,9 @@ export function AstryxLearningPage({ items }: AstryxLearningPageProps) {
   return (
     <AstryxPage width={760} gap={6}>
       <VStack gap={2}>
-        <Heading level={1}>Learning</Heading>
+        <Heading level={1} type="display-2">
+          Learning
+        </Heading>
         <Text as="p" type="large" color="secondary" textWrap="pretty">
           Guides, open-source projects and courses worth your time.
         </Text>

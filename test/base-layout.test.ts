@@ -46,7 +46,11 @@ describe('BaseLayout', () => {
   it('opens the top navigation with a home link named PrinceTronics', () => {
     const nav = html.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
-    expect(nav).toMatch(/<a[^>]*href="\/"[^>]*>[\s\S]*?PrinceTronics[\s\S]*?<\/a>/);
+    expect(nav).toMatch(/<a[^>]*href="\/"[^>]*>(?:(?!<\/a>)[\s\S])*<img[^>]*src="[^"]+"[^>]*alt="PrinceTronics"/);
+  });
+
+  it('links the favicon', () => {
+    expect(html).toMatch(/<link[^>]*rel="icon"[^>]*href="[^"]+"/);
   });
 
   it('marks the current section in the navigation', async () => {
