@@ -48,6 +48,11 @@ describe('design language contrast', () => {
       expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
 
+    it(`the plugs show on the muted background in ${scheme} mode`, () => {
+      const background = tokenColour('--color-background-muted', scheme);
+      expect(contrastRatio(siteColour('--site-plug', scheme), background)).toBeGreaterThanOrEqual(3);
+    });
+
     for (const wire of wires) {
       it(`the ${wire} wire shows on the muted background in ${scheme} mode`, () => {
         const background = tokenColour('--color-background-muted', scheme);
@@ -60,6 +65,13 @@ describe('design language contrast', () => {
     expect(contrastRatio(palette.sheet, palette.workbench)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(palette.silver, palette.workbench)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(palette.onSky, palette.sky)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('dark text reads on the ready green', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const ratio = contrastRatio(siteColour('--site-on-sky', scheme), siteColour('--site-ready', scheme));
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   for (const bar of ['SiteHeader', 'SiteFooter']) {

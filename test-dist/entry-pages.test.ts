@@ -6,22 +6,47 @@ import { contrastRatio } from '../src/lib/contrast';
 const page = (path: string) => readFileSync(`dist/${path}`, 'utf8');
 
 describe('post pages', () => {
-  it('renders a guide in the page order: start, intro, parts, steps, tags, Suggest a fix', () => {
+  it('renders a guide in the page order: date, title, demo, intro, parts, steps, tags, more posts', () => {
     const html = page('posts/read-433mhz-codes/index.html');
     const order = [
+      'data-entry-date="true"',
       '<h1',
       'data-entry-summary="true"',
       'data-entry-demo="true"',
-      'data-entry-date="true"',
       'what the remote sends',
       'data-parts-list="true"',
       'id="wire-the-receiver"',
       'data-entry-tags="true"',
       'issues/new?template=content-fix.yml',
+      'data-more-posts="true"',
     ].map((marker) => html.indexOf(marker));
 
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('marks the pin table for wires and keeps it a real table', () => {
+    const table = page('posts/read-433mhz-codes/index.html').match(/<table[^>]*>[\s\S]*?<\/table>/)?.[0] ?? '';
+
+    expect(table).toMatch(/^<table[^>]*data-wiring="true"/);
+    expect(table).toMatch(/<th[\s>][\s\S]*Arduino Pin/);
+    expect(table).toMatch(/<td[\s>][\s\S]*GND/);
+    expect(table).toContain('--wire:var(--site-wire-red)');
+  });
+
+  it('loads the scroll animation library on posts only', () => {
+    const scripts = (path: string): string =>
+      [...page(path).matchAll(/<script[^>]*src="\/([^"]+)"/g)].map(([, src]) => page(src!)).join('');
+    const inline = (path: string) => [...page(path).matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].join('');
+
+    expect(scripts('posts/fpv-drone/index.html') + inline('posts/fpv-drone/index.html')).toContain('ScrollTrigger');
+    for (const path of ['index.html', 'about/index.html']) {
+      expect(scripts(path) + inline(path), path).not.toContain('ScrollTrigger');
+    }
+  });
+
+  it('keeps the #beside mark at the end of a photo address, which the float depends on', () => {
+    expect(page('posts/read-433mhz-codes/index.html')).toMatch(/<img[^>]*src="[^"]*receiver\.jpg#beside"/);
   });
 
   it('has none of the removed blocks and embeds post videos in-page', () => {
@@ -75,15 +100,45 @@ describe('post pages', () => {
     expect(page('posts/fpv-drone/index.html')).not.toContain('Earlier discussion');
   });
 
-  it('links a post to its source code and its related posts', () => {
-    const links = page('posts/fpv-drone/index.html').match(/data-entry-links="true"[\s\S]*?data-entry-tags="true"/)?.[0] ?? '';
+  it('links a post to its source code under the demo', () => {
+    const top = page('posts/fpv-drone/index.html').match(/data-entry-demo="true"[\s\S]*?data-entry-tags="true"/)?.[0] ?? '';
 
-    expect(links).toContain('href="https://github.com/example/fpv-drone-config"');
-    expect(links).toContain('href="/posts/pin-your-ci-actions/"');
+    expect(top).toContain('href="https://github.com/example/fpv-drone-config"');
   });
 
-  it('renders a non-guide post without a parts list', () => {
-    expect(page('posts/fpv-drone/index.html')).not.toContain('data-parts-list="true"');
+  it('lists other posts as plain links, the chosen related post first', () => {
+    const more = page('posts/fpv-drone/index.html').match(/data-more-posts="true"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const links = [...more.matchAll(/<a[^>]*href="([^"]*)"/g)].map(([, href]) => href);
+
+    expect(links).toEqual(['/posts/pin-your-ci-actions/', '/posts/read-433mhz-codes/']);
+    expect(page('posts/fpv-drone/index.html')).not.toContain('astryx-clickable-card');
+  });
+
+  it('keeps each thumbnail inside its post link, where the lightbox leaves it alone', () => {
+    const more = page('posts/fpv-drone/index.html').match(/data-more-posts="true"[\s\S]*?<\/section>/)?.[0] ?? '';
+
+    expect(more.match(/<a[^>]*>\s*<img/g)).toHaveLength(2);
+  });
+
+  it('heads the parts list once with What you’ll need', () => {
+    const html = page('posts/read-433mhz-codes/index.html');
+
+    expect(html.match(/<h2[^>]*>What you’ll need<\/h2>/g)).toHaveLength(1);
+  });
+
+  it('names the topic above the title, and the level when a tag gives one', () => {
+    const strip = (path: string) =>
+      (page(path).match(/data-entry-topic="true"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]*>/g, '').trim();
+
+    expect(strip('posts/read-433mhz-codes/index.html')).toBe('Arduino / Beginner');
+    expect(strip('posts/fpv-drone/index.html')).toBe('Arduino');
+  });
+
+  it('renders a non-guide post without a parts list or its column cell', () => {
+    const html = page('posts/fpv-drone/index.html');
+
+    expect(html).not.toContain('data-parts-list="true"');
+    expect(html).not.toMatch(/class="parts[" ]/);
   });
 
   it('renders posts without a guide or area', () => {

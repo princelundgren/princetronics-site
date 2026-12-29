@@ -1,0 +1,440 @@
+---
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { monthYear } from '../../lib/dates';
+import { levelOf, TOPICS, topicsOf } from '../../lib/topics';
+
+interface Props {
+  title: string;
+  summary: string;
+  tags: string[];
+  publishDate: Date;
+  updatedDate?: Date;
+  /** Whether `intro` and `parts` are filled: `Astro.slots.has` is true even for a slot whose condition is false. */
+  isGuide: boolean;
+}
+
+/**
+ * The sheet a post is read on: topic and date, title, summary and the `demo` slot, then `intro`, `parts`, `steps` and
+ * `aside`, with `discussion` closing the steps. `parts` and `aside` form a sidebar on wide screens. The parts list
+ * stays in view only with JavaScript and while it is shorter than the window.
+ */
+const { title, summary, tags, publishDate, updatedDate, isGuide } = Astro.props;
+const topics = topicsOf(tags);
+const topicLabels = TOPICS.filter(({ id }) => topics.includes(id))
+  .map(({ label }) => label)
+  .join(', ');
+const level = levelOf(tags);
+---
+
+<article class="post-frame">
+  <div class="strip">
+    <p data-entry-topic="true"><b>{topicLabels}</b>{level && ` / ${level}`}</p>
+    <p data-entry-date="true">
+      <time datetime={publishDate.toISOString()}>{monthYear(publishDate)}</time>{
+        updatedDate && `, updated ${updatedDate.getUTCFullYear()}`
+      }
+    </p>
+  </div>
+
+  <div class="top">
+    <Heading level={1} type="display-2" textWrap="balance">{title}</Heading>
+    <Text as="p" type="large" color="secondary" textWrap="pretty" data-entry-summary="true">{summary}</Text>
+    <slot name="demo" />
+  </div>
+
+  {
+    isGuide && (
+      <div class="intro">
+        <slot name="intro" />
+      </div>
+    )
+  }
+  {
+    isGuide && (
+      <div class="parts">
+        <div class="stay">
+          <slot name="parts" />
+        </div>
+      </div>
+    )
+  }
+  <div class="steps">
+    <slot name="steps" />
+    <slot name="discussion" />
+  </div>
+  <div class="aside">
+    <slot name="aside" />
+  </div>
+</article>
+
+<script>
+  import '../../scripts/post';
+
+  const stay = document.querySelector<HTMLElement>('.post-frame .stay');
+  if (stay) {
+    const update = () => stay.toggleAttribute('data-sticky', stay.offsetHeight < window.innerHeight - 60);
+    new ResizeObserver(update).observe(stay);
+    window.addEventListener('resize', update);
+  }
+</script>
+
+<style>
+  /* One column in document order, until the sidebar fits. */
+  .post-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100% - 40px, 1140px);
+    margin: 28px auto 36px;
+    background: var(--color-background-surface);
+    border-radius: var(--radius-container);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .strip,
+  .post-frame :global([data-parts-head]) {
+    box-sizing: border-box;
+    min-height: 58px;
+  }
+
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: center;
+    align-items: baseline;
+    gap: 4px 20px;
+    padding: 8px 30px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 16px;
+  }
+
+  .strip b {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  [data-entry-date] {
+    font-size: 15px;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 30px 30px 0;
+  }
+
+  /* The entrance only moves: nothing is ever hidden, and it needs no script. */
+  @media (prefers-reduced-motion: no-preference) {
+    .top > :global(*) {
+      animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+
+    .top > :global(:nth-child(2)) {
+      animation-delay: 0.08s;
+    }
+
+    .top > :global(:nth-child(n + 3)) {
+      animation-delay: 0.16s;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(26px);
+    }
+  }
+
+  /* Block, so that a photo beside the text has text to float past; also the width the wires are measured against. */
+  .post-frame :global([data-html-body]) {
+    display: block;
+    container-type: inline-size;
+  }
+
+  /* Astryx's paragraphs are inline until a flex parent blocks them. */
+  .post-frame :global([data-html-body] > p) {
+    display: block;
+  }
+
+  .post-frame :global([data-html-body] > * + *) {
+    margin-top: var(--spacing-4);
+  }
+
+  @container (min-width: 600px) {
+    .post-frame :global([data-html-body] img[src$='#beside']) {
+      --photo-max-width: 320px;
+      float: right;
+      margin: 6px 0 14px 28px;
+    }
+
+    .post-frame :global([data-html-body] > :is(h2, h3, h4, hr)),
+    .post-frame :global([data-html-body] > :has(table, img:not([src$='#beside']))) {
+      clear: both;
+    }
+  }
+
+  .post-frame :global(table[data-wiring]) {
+    table-layout: fixed;
+    background: var(--color-background-muted);
+    border-radius: var(--radius-container);
+  }
+
+  .post-frame :global(table[data-wiring] :is(tr, th, td)) {
+    background: transparent;
+    border: 0;
+  }
+
+  .post-frame :global(table[data-wiring] :is(th, td)) {
+    padding: 10px 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .post-frame :global(table[data-wiring] th) {
+    padding-block: 14px 4px;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  .post-frame :global(table[data-wiring] th:first-child) {
+    width: 72%;
+  }
+
+  .post-frame :global(table[data-wiring] :is(th, td):last-child) {
+    text-align: end;
+  }
+
+  .post-frame :global(table[data-wiring] tr:last-child td) {
+    padding-bottom: 18px;
+  }
+
+  .post-frame :global(table[data-wiring] td) {
+    font-weight: 600;
+  }
+
+  /* The wire runs in the end of the first cell, which the padding keeps clear of text. */
+  .post-frame :global(table[data-wiring] td:first-child) {
+    position: relative;
+    padding-inline-end: 44cqi;
+  }
+
+  .post-frame :global(table[data-wiring] td:first-child::before),
+  .post-frame :global(table[data-wiring] td:first-child::after) {
+    content: '';
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    width: 42cqi;
+    translate: 0 -50%;
+  }
+
+  .post-frame :global(table[data-wiring] td:first-child::before) {
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: var(--wire);
+    transform: scaleX(var(--wire-drawn, 1));
+    transform-origin: left;
+  }
+
+  @media print {
+    .post-frame :global(table[data-wiring] td:first-child::before) {
+      transform: none;
+    }
+  }
+
+  /* The last row's extra bottom padding would pull its wire below the text. */
+  .post-frame :global(table[data-wiring] tr:last-child td:first-child::before),
+  .post-frame :global(table[data-wiring] tr:last-child td:first-child::after) {
+    top: calc(50% - 4px);
+  }
+
+  /* A plug at each end. */
+  .post-frame :global(table[data-wiring] td:first-child::after) {
+    height: 13px;
+    background:
+      linear-gradient(var(--site-plug) 0 0) left / 18px 100% no-repeat,
+      linear-gradient(var(--site-plug) 0 0) right / 18px 100% no-repeat;
+  }
+
+  .intro,
+  .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 24px;
+    padding: 24px 30px 0;
+  }
+
+  /* A guide can start with its first step. */
+  .intro:not(:has(:global(*))) {
+    display: none;
+  }
+
+  .steps {
+    padding-bottom: 36px;
+  }
+
+  .stay[data-sticky] {
+    position: sticky;
+    top: 60px;
+  }
+
+  .post-frame :global([data-parts-head]) {
+    padding: 8px 16px;
+    background: var(--site-sky);
+    color: var(--site-on-sky);
+    transition: background-color 0.3s;
+  }
+
+  .post-frame :global([data-ready] > [data-parts-head]) {
+    background: var(--site-ready);
+  }
+
+  .post-frame :global([data-parts-head] h2) {
+    color: inherit;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .post-frame :global([data-parts-head] [aria-live]),
+  .post-frame :global([data-parts-head] button) {
+    color: inherit;
+  }
+
+  /* Tight, so that "Ready to build!" and Reset stay on the heading's line in a 324px box. */
+  .post-frame :global([data-parts-head] button) {
+    padding-inline: 6px;
+  }
+
+  .post-frame :global([data-parts-head] button:focus-visible) {
+    outline: 3px solid var(--site-on-sky);
+    outline-offset: -3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-frame :global([data-parts-head]) {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .parts {
+      padding: 24px 30px 0;
+    }
+
+    .post-frame :global([data-parts-list]) {
+      overflow: hidden;
+      background: var(--color-background-muted);
+      border-radius: var(--radius-container);
+    }
+
+    .aside:has(:global(*)) {
+      background: var(--color-background-muted);
+      border-radius: 0 0 var(--radius-container) var(--radius-container);
+    }
+  }
+
+  @media (min-width: 901px) {
+    .post-frame:has(.parts, .aside :global(*)) {
+      grid-template-columns: minmax(0, 1fr) 330px;
+      grid-template-rows: auto auto auto 1fr auto;
+      background: linear-gradient(to left, var(--color-background-muted) 330px, var(--color-background-surface) 0);
+    }
+
+    /* With nothing for a sidebar, the sheet keeps the text column's width. */
+    .post-frame:not(:has(.parts, .aside :global(*))) {
+      max-width: 810px;
+    }
+
+    .post-frame:has(.parts, .aside :global(*)) {
+      .strip {
+        grid-area: 1 / 1;
+      }
+
+      .top {
+        grid-area: 2 / 1;
+      }
+
+      .intro {
+        grid-area: 3 / 1;
+      }
+
+      .steps {
+        grid-area: 4 / 1 / span 2;
+      }
+
+      .parts {
+        grid-area: 1 / 2 / span 4;
+      }
+
+      .aside {
+        grid-area: 5 / 2;
+      }
+    }
+
+    .post-frame:not(:has(.parts)) .aside:has(:global(*)) {
+      grid-area: 1 / 2 / span 5;
+    }
+
+    .post-frame :global([data-parts-list]) {
+      border-radius: 0;
+    }
+
+    .post-frame :global([data-parts-head]) {
+      border-start-end-radius: var(--radius-container);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .post-frame :global(table[data-wiring] :is(th, td)) {
+      padding-inline: 12px;
+    }
+
+    .post-frame :global(table[data-wiring] th:first-child) {
+      width: 66%;
+    }
+
+    .post-frame :global(table[data-wiring] td:first-child) {
+      padding-inline-end: 30cqi;
+    }
+
+    .post-frame :global(table[data-wiring] td:first-child::before),
+    .post-frame :global(table[data-wiring] td:first-child::after) {
+      width: 28cqi;
+    }
+
+    .post-frame {
+      width: 100%;
+      margin: 0;
+      border-radius: 0;
+    }
+
+    .strip {
+      padding-inline: 18px;
+    }
+
+    .top {
+      padding: 20px 18px 0;
+    }
+
+    .intro,
+    .steps,
+    .parts {
+      padding-inline: 18px;
+    }
+
+    .aside:has(:global(*)) {
+      border-radius: 0;
+    }
+  }
+</style>

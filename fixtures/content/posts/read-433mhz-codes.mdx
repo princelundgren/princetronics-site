@@ -3,7 +3,7 @@ title: Read 433 MHz remote codes with an Arduino
 summary: Decode the codes a cheap wireless remote sends, so an Arduino can copy them.
 publishDate: 2014-06-20
 updatedDate: 2026-02-15
-tags: [Arduino, 433 MHz]
+tags: [Arduino, 433 MHz, Beginner]
 cover: ./read-433mhz-codes/cover.jpg
 coverAlt: A 433 MHz receiver wired to an Arduino Uno
 legacySlug: read-433mhz-codes-with-arduino
@@ -27,7 +27,19 @@ The receiver hears what the remote sends, and the sketch prints it as a number.
 
 ## Wire the receiver
 
+![The receiver module](/wp-content/uploads/2014/06/receiver.jpg#beside)
+
+The receiver has four legs: two in the middle carry the data, and the outer two power the module. Only one of the data
+legs needs a wire.
+
 Connect VCC to 5V, GND to GND and DATA to pin 2.
+
+| Arduino Pin | Receiver Pins |
+|---|---|
+| GND | GND |
+| 5V | VCC |
+| Digital Pin 2 (D2, external interrupt 0) | DATA |
+| LED_BUILTIN_STATUS_INDICATOR_OUTPUT | Signal |
 
 ![The wiring](/wp-content/uploads/2014/06/sample.jpg)
 

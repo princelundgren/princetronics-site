@@ -4,8 +4,12 @@ verified: 2026-12-27
 governs:
   - src/components/site/**
   - src/layouts/BaseLayout.astro
+  - src/layouts/EntryLayout.astro
+  - src/lib/more-posts.ts
   - src/lib/navigation.ts
   - src/lib/theme-mode.ts
+  - src/lib/wiring.ts
+  - src/scripts/post.ts
   - src/lib/topics.ts
   - src/lib/use-theme-mode.ts
   - src/pages/programs.astro
@@ -109,10 +113,10 @@ The light/dark switch stays, as an icon at the right end *(my call: the mockup f
 - *What you'll need* exists once in the page: in the sidebar on wide screens, staying in view while reading when it fits
   the window; above the steps on phones. It counts what is ticked, up to *Ready to build!*
 - A table with two columns, at least one headed with *Pin* or *Pins*, is drawn as wires. Its text stays a real table.
-  Ground is black, power (`5V`, `3.3V`, `VCC`) red, and other wires take turns through the remaining colours. Wires draw
-  themselves once, when reached.
+  Ground is black, power (`5V`, `3.3V`, `3V3`, `VCC`) red, and other wires take turns through the remaining colours.
+  Wires draw themselves once, when reached.
 - A thin line in the header shows reading progress. On phones, where the header scrolls away, it stays at the top of the
-  window.
+  window. With reduced motion it doesn't show.
 - A photo sits beside the text on wide screens when its address in the post ends in `#beside`, which works for addresses
   from the site root such as `/wp-content/…` *(my call: width alone would also catch screenshots and pin diagrams)*.
 - Video, source link, tags, *Suggest a fix*, lightbox and old comments keep working as they do now.
@@ -143,10 +147,10 @@ Three.js 153 KB.
 
 Replaces "no custom CSS rules" in the rebuild design:
 
-- Custom styles live only in the Astro components listed under approach A, scoped to them. Tables and images in a post's
-  text come from React and don't get Astro's scope, so the post frame styles those through `:global()` under its own
-  class, and nothing else does. `BaseLayout` puts the few page-wide rules, such as the view transition and the `--site-*`
-  colours, inline in the head.
+- Custom styles live only in the Astro components listed under approach A, scoped to them. The parts list, and tables
+  and images in a post's text, come from React and don't get Astro's scope, so the post frame styles those through
+  `:global()` under its own class, and nothing else does. `BaseLayout` puts the few page-wide rules, such as the view
+  transition and the `--site-*` colours, inline in the head.
 - Colours and corners come from the theme's tokens, or from `--site-*` colours generated from the same palette where Astryx
   has no token. A hex value, a colour function, `white` or `black` written into a component fails a test. The 3D materials
   are the exception, in one file. Type follows the table in `docs/design-language.md`.
