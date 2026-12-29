@@ -63,10 +63,10 @@ A CDK app with its own package (`cd infra && npm ci`). Synth reads the viewer-re
   describes.
 - CI runs on GitHub-hosted runners, actions pinned to full commit SHAs, with a read-only token. The AI review
   (`.github/workflows/ai-review.yml`) is the exception: it calls
-  `princelundgren/prince-gemini-pr-review-workflow/.github/workflows/ai-review.yml` at its moving `v1` tag, which
+  `princelundgren/prince-ai-review-workflow/.github/workflows/ai-review.yml` at its moving `v1` tag, which
   only that repository's maintainer can move, so each release reaches this repository without a pull request here. It
-  reviews the maintainer's events on a ready pull request and skips anyone else's, uses its token to comment on
-  pull requests and read its secret over OIDC, and isn't a required check; an agent still needs its summary to merge
+  reviews the maintainer's events on a ready pull request and skips anyone else's, uses its token to read
+  pull request reviews and its secret over OIDC, and isn't a required check; an agent still needs its summary to merge
   (below).
 - Signed commits; changes land through pull requests.
 - **An agent merges only its own pull request**, once every check is green and the AI review is read: the summary
