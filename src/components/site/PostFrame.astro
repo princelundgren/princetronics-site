@@ -338,51 +338,44 @@ const level = levelOf(tags);
       border-radius: var(--radius-container);
     }
 
-    .aside:has(:global(*)) {
+    .aside {
       background: var(--color-background-muted);
       border-radius: 0 0 var(--radius-container) var(--radius-container);
     }
   }
 
   @media (min-width: 901px) {
-    .post-frame:has(.parts, .aside :global(*)) {
+    .post-frame {
       grid-template-columns: minmax(0, 1fr) 330px;
       grid-template-rows: auto auto auto 1fr auto;
       background: linear-gradient(to left, var(--color-background-muted) 330px, var(--color-background-surface) 0);
     }
 
-    /* With nothing for a sidebar, the sheet keeps the text column's width. */
-    .post-frame:not(:has(.parts, .aside :global(*))) {
-      max-width: 810px;
+    .strip {
+      grid-area: 1 / 1;
     }
 
-    .post-frame:has(.parts, .aside :global(*)) {
-      .strip {
-        grid-area: 1 / 1;
-      }
-
-      .top {
-        grid-area: 2 / 1;
-      }
-
-      .intro {
-        grid-area: 3 / 1;
-      }
-
-      .steps {
-        grid-area: 4 / 1 / span 2;
-      }
-
-      .parts {
-        grid-area: 1 / 2 / span 4;
-      }
-
-      .aside {
-        grid-area: 5 / 2;
-      }
+    .top {
+      grid-area: 2 / 1;
     }
 
-    .post-frame:not(:has(.parts)) .aside:has(:global(*)) {
+    .intro {
+      grid-area: 3 / 1;
+    }
+
+    .steps {
+      grid-area: 4 / 1 / span 2;
+    }
+
+    .parts {
+      grid-area: 1 / 2 / span 4;
+    }
+
+    .aside {
+      grid-area: 5 / 2;
+    }
+
+    .post-frame:not(:has(.parts)) .aside {
       grid-area: 1 / 2 / span 5;
     }
 
@@ -433,7 +426,7 @@ const level = levelOf(tags);
       padding-inline: 18px;
     }
 
-    .aside:has(:global(*)) {
+    .aside {
       border-radius: 0;
     }
   }
