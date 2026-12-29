@@ -15,7 +15,7 @@ import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
 import { defaultThemeSlug, themes } from '../../astryx-themes';
 import { filterSectionEntries, type SectionFilter, type TopicLink } from '../../lib/entry-cards';
-import { useThemeMode } from '../../lib/theme-mode';
+import { useThemeMode } from '../../lib/use-theme-mode';
 import type { AstryxEntryCardProps } from './AstryxEntryCard';
 import { AstryxEntryList } from './AstryxEntryList';
 
@@ -30,7 +30,7 @@ export function AstryxSectionPage({ heading, description, entries, topics = [] }
   const [filter, setFilter] = useState<SectionFilter>('all');
   const [query, setQuery] = useState('');
   const [showAllTopics, setShowAllTopics] = useState(false);
-  const [mode] = useThemeMode();
+  const mode = useThemeMode();
 
   const hasGuides = entries.some((entry) => entry.isGuide) && entries.some((entry) => !entry.isGuide);
   const showToolbar = entries.length > 1;

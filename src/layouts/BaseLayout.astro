@@ -1,39 +1,44 @@
 ---
 import { getImage } from 'astro:assets';
 import { AstryxShell } from '../components/astryx/AstryxShell';
-import { AstryxTopNav, type TopNavLinkItem } from '../components/astryx/AstryxTopNav';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
 import '@fontsource/titillium-web/latin-300.css';
 import '@fontsource/titillium-web/latin-400.css';
 import '@fontsource/titillium-web/latin-400-italic.css';
 import '@fontsource/titillium-web/latin-600.css';
 import favicon from '../assets/favicon.png';
-import logo from '../assets/logo.png';
 import { defaultThemeSlug } from '../astryx-themes';
+import type { MenuItem } from '../lib/navigation';
 import '../styles/global.css';
+import { siteColoursCss } from '../themes/princetronics/siteColours';
 
 interface Props {
   title: string;
   description: string;
   /** The page's own path; leave it out for a page with no address of its own, such as the 404 page. */
   canonicalPath?: string;
-  showLearning: boolean;
+  /** The header's menu, from `siteMenu`. */
+  menu: MenuItem[];
   image?: ImageMetadata;
   type?: 'website' | 'article';
-  /** The navigation item to mark as the section this page belongs to. */
-  currentSection?: 'posts' | 'learning' | 'about';
 }
 
-const { title, description, canonicalPath, showLearning, image, type = 'website', currentSection } = Astro.props;
+const { title, description, canonicalPath, menu, image, type = 'website' } = Astro.props;
 const site = import.meta.env.SITE;
 const canonical = canonicalPath === undefined ? undefined : new URL(canonicalPath, site);
 const ogImage = image ? new URL((await getImage({ src: image, width: 1200 })).src, site) : undefined;
 const pageTitle = canonicalPath === '/' ? title : `${title} · PrinceTronics`;
 
-const navItems: TopNavLinkItem[] = [
-  { label: 'Posts', href: '/posts/', isSelected: currentSection === 'posts' },
-  ...(showLearning ? [{ label: 'Learning', href: '/learning/', isSelected: currentSection === 'learning' }] : []),
-  { label: 'About', href: '/about/', isSelected: currentSection === 'about' },
-];
+// Inline: from a stylesheet the view-transition rule often came too late to apply.
+const pageCss = [
+  '@view-transition{navigation:auto}',
+  '@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}',
+  // Puts the footer at the bottom of the window on a short page.
+  'body{display:grid;grid-template:auto 1fr auto/minmax(0,1fr);min-height:100dvh}',
+  // Keeps anchors and focused links out from under the sticky header.
+  '@media (min-width:601px){html{scroll-padding-top:60px}}',
+].join('');
 ---
 
 <!doctype html>
@@ -65,12 +70,14 @@ const navItems: TopNavLinkItem[] = [
         } catch {}
       })();
     </script>
+    <style is:inline set:html={siteColoursCss() + pageCss}></style>
   </head>
   <body>
-    <AstryxTopNav client:load siteName="PrinceTronics" logoSrc={logo.src} homeHref="/" navItems={navItems} />
+    <SiteHeader menu={menu} />
     <AstryxShell>
       <slot />
     </AstryxShell>
+    <SiteFooter />
     <script is:inline>
       (() => {
         try {

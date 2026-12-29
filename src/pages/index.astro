@@ -4,7 +4,7 @@ import { AstryxHomePage } from '../components/astryx/AstryxHomePage';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { publishedPosts } from '../lib/entries';
 import { toEntryCards, topTopics } from '../lib/entry-cards';
-import { hasLearningEntries } from '../lib/navigation';
+import { siteMenu } from '../lib/navigation';
 
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('The home page needs pages/about.md: its summary is the line under the site name');
@@ -17,7 +17,7 @@ const topics = topTopics(published);
   title="PrinceTronics"
   description="Maker build guides and software projects, with the code and the lessons learned."
   canonicalPath="/"
-  showLearning={await hasLearningEntries()}
+  menu={await siteMenu('/')}
 >
   <AstryxHomePage client:load summary={about.data.summary} entries={entries} topics={topics} />
 </BaseLayout>

@@ -1,0 +1,50 @@
+<footer>
+  <div>
+    <span>PrinceTronics</span>
+    <nav aria-label="Footer">
+      <a href="/follow/">Follow</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--site-charcoal);
+    color: var(--site-silver);
+    font-size: 1rem;
+  }
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 30px;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: 26px 20px;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  a {
+    color: var(--site-on-charcoal);
+    text-underline-offset: 3px;
+  }
+
+  a:focus-visible {
+    outline: 3px solid var(--site-sky);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 600px) {
+    div {
+      padding-inline: 18px;
+    }
+  }
+</style>

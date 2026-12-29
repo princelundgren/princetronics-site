@@ -1,0 +1,272 @@
+---
+import logo from '../../assets/logo.png';
+import type { MenuItem } from '../../lib/navigation';
+
+interface Props {
+  menu: MenuItem[];
+}
+
+const { menu } = Astro.props;
+---
+
+<header>
+  <nav aria-label="Main">
+    <a class="logo" href="/"><img src={logo.src} alt="PrinceTronics" width="150" height="32" /></a>
+    <ul>
+      {
+        menu.map(({ label, shortLabel, href, current }) => (
+          <li>
+            <a href={href} aria-current={current}>
+              {label === shortLabel ? (
+                label
+              ) : (
+                <>
+                  <span class="long">{label}</span>
+                  <span class="short">{shortLabel}</span>
+                </>
+              )}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <button type="button" aria-label="Dark mode" hidden>
+      <svg class="moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5Z"></path>
+      </svg>
+      <svg class="sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5"></circle>
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"></path>
+      </svg>
+    </button>
+  </nav>
+  <div data-reading-progress></div>
+</header>
+
+<script>
+  import { getActiveThemeMode, resolveEffectiveScheme, setThemeMode, THEME_CHANGE_EVENT } from '../../lib/theme-mode';
+
+  const button = document.querySelector<HTMLButtonElement>('header button')!;
+  const scheme = () => resolveEffectiveScheme(getActiveThemeMode());
+  const show = () => {
+    button.dataset.scheme = scheme();
+    button.setAttribute('aria-label', scheme() === 'dark' ? 'Light mode' : 'Dark mode');
+  };
+
+  button.addEventListener('click', () => setThemeMode(scheme() === 'dark' ? 'light' : 'dark'));
+  window.addEventListener(THEME_CHANGE_EVENT, show);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', show);
+  show();
+  button.hidden = false;
+
+  const list = document.querySelector<HTMLElement>('header ul')!;
+  const current = list.querySelector<HTMLElement>('a[aria-current]');
+  if (current) {
+    list.scrollLeft = current.offsetLeft + current.offsetWidth - list.offsetLeft - list.clientWidth;
+  }
+</script>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 60px;
+    background: var(--site-charcoal);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 0 22px;
+    height: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .logo {
+    flex: none;
+  }
+
+  .logo img {
+    display: block;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .logo:hover img {
+    transform: rotate(-1.5deg) scale(1.04);
+  }
+
+  ul {
+    display: flex;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex: none;
+  }
+
+  ul a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-inline: 13px;
+    color: var(--site-silver);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  ul a:hover,
+  ul a[aria-current] {
+    color: var(--site-on-charcoal);
+  }
+
+  ul a::after {
+    content: '';
+    position: absolute;
+    inset: auto 13px 6px;
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: var(--site-sky);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  ul a:hover::after,
+  ul a:focus-visible::after,
+  ul a[aria-current]::after {
+    transform: scaleX(1);
+  }
+
+  .short {
+    display: none;
+  }
+
+  button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+    border: 0;
+    border-radius: var(--radius-element);
+    background: transparent;
+    color: var(--site-on-charcoal);
+    cursor: pointer;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  button svg {
+    display: block;
+  }
+
+  button .sun,
+  button[data-scheme='dark'] .moon {
+    display: none;
+  }
+
+  button[data-scheme='dark'] .sun {
+    display: block;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--site-sky);
+    outline-offset: 2px;
+  }
+
+  /* Inside the link: the scrolling menu would clip a ring around it. */
+  ul a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 900px) {
+    nav {
+      column-gap: 10px;
+    }
+
+    ul a {
+      padding-inline: 9px;
+    }
+
+    ul a::after {
+      inset-inline: 9px;
+    }
+
+    .long {
+      display: none;
+    }
+
+    .short {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 600px) {
+    header {
+      position: relative;
+      height: auto;
+    }
+
+    nav {
+      flex-wrap: wrap;
+      padding: 10px 18px 0;
+    }
+
+    /* As tall as the theme button, which shows only once the script has run. */
+    .logo {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    ul {
+      order: 1;
+      flex-basis: 100%;
+      margin-inline: -9px;
+    }
+
+    ul a {
+      padding-block: 9px 11px;
+    }
+
+    button {
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 374px) {
+    ul {
+      margin-inline: -7px;
+    }
+
+    ul a {
+      padding-inline: 7px;
+    }
+
+    ul a::after {
+      inset-inline: 7px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo img,
+    ul a::after {
+      transition: none;
+    }
+  }
+</style>

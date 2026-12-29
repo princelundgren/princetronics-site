@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { AstryxLearningPage } from '../components/astryx/AstryxLearningPage';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteMenu } from '../lib/navigation';
 
 const learning = (await getCollection('learning')).map((entry) => entry.data);
 ---
@@ -10,8 +11,7 @@ const learning = (await getCollection('learning')).map((entry) => entry.data);
   title="Learning"
   description="Guides, open-source projects and courses worth your time."
   canonicalPath="/learning/"
-  showLearning={learning.length > 0}
-  currentSection="learning"
+  menu={await siteMenu('/learning/')}
 >
   <AstryxLearningPage items={learning} />
 </BaseLayout>

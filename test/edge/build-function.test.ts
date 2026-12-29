@@ -109,6 +109,7 @@ describe('buildFunctionCode', () => {
     ['shadows a section', { '/posts/': '/follow/' }, /\/posts\//],
     ['shadows the whole site', { '/': '/follow/' }, /"\/"/],
     ['shadows the About page', { '/about/': '/follow/' }, /"\/about\/"/],
+    ['shadows the programs page', { '/programs/': '/follow/' }, /"\/programs\/"/],
     ['shadows a page in a section', { '/posts/x/': '/follow/' }, /\/posts\/x\//],
     ['points at another redirected path', { '/a/': '/b/', '/b/': '/follow/' }, /\/b\//],
     ['points under itself', { '/a/': '/a/b/' }, /\/a\/b\//],
@@ -122,14 +123,15 @@ describe('buildFunctionCode', () => {
     });
   }
 
-  it('redirects a path under the About or Follow page, which have nothing built under them', () => {
+  it('redirects a path under the About, Follow or Programs page, which have nothing built under them', () => {
     const dir = contentCopy();
     editRedirects(dir, (data) => {
-      Object.assign(data.paths, { '/about/old-photo/': '/about/', '/follow/old-form/': '/follow/' });
+      Object.assign(data.paths, { '/about/old-photo/': '/about/', '/follow/old-form/': '/follow/', '/programs/old/': '/programs/' });
     });
     const code = buildFunctionCode(dir, template);
     expect(code).toContain('"/about/old-photo/":"/about/"');
     expect(code).toContain('"/follow/old-form/":"/follow/"');
+    expect(code).toContain('"/programs/old/":"/programs/"');
   });
 
   it("fits the old site's counts in 10,240 bytes: 12 posts, 63 attachments, 104 published terms", () => {

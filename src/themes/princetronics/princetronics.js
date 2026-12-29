@@ -472,17 +472,6 @@ export const princetronicsTheme = {
     "section": {
       "base": {
         "padding": "var(--spacing-3)"
-      },
-      "variant:charcoal": {
-        "backgroundColor": "light-dark(#33363b, #17191c)",
-        "--color-text-primary": "#ffffff",
-        "--color-text-secondary": "#c3c8ce",
-        "--color-text-accent": "#6eb9d4",
-        "--color-icon-primary": "#ffffff",
-        "--color-tint-hover": "#ffffff",
-        "--color-overlay-hover": "#ffffff14",
-        "--color-overlay-pressed": "#ffffff24",
-        "--focus-outline-color": "#6eb9d4"
       }
     },
     "link": {
@@ -490,19 +479,6 @@ export const princetronicsTheme = {
         "textDecorationLine": "underline",
         "textUnderlineOffset": "3px",
         "textDecorationThickness": "1px"
-      }
-    },
-    "top-nav": {
-      "base": {
-        "backgroundColor": "light-dark(#33363b, #17191c)",
-        "--color-text-primary": "#ffffff",
-        "--color-text-secondary": "#c3c8ce",
-        "--color-text-accent": "#6eb9d4",
-        "--color-icon-primary": "#ffffff",
-        "--color-tint-hover": "#ffffff",
-        "--color-overlay-hover": "#ffffff14",
-        "--color-overlay-pressed": "#ffffff24",
-        "--focus-outline-color": "#6eb9d4"
       }
     }
   },

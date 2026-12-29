@@ -11,8 +11,9 @@ import { monthYear } from '../lib/dates';
 import { isPublished } from '../lib/entries';
 import { suggestFixUrl } from '../lib/fix-link';
 import { splitAtFirstStep } from '../lib/guide-body';
-import { hasLearningEntries } from '../lib/navigation';
+import { siteMenu } from '../lib/navigation';
 import { tagSlug } from '../lib/tags';
+import { topicsOf } from '../lib/topics';
 import { postUrl } from '../lib/urls';
 import { youtubeEmbedUrl } from '../lib/youtube';
 import BaseLayout from './BaseLayout.astro';
@@ -51,8 +52,7 @@ const guideBody = guide ? splitAtFirstStep(rawBodyHtml) : undefined;
   image={data.cover}
   canonicalPath={path}
   type="article"
-  showLearning={await hasLearningEntries()}
-  currentSection="posts"
+  menu={await siteMenu(path, topicsOf(data.tags))}
 >
   <AstryxEntryFrame
     area={data.area}
