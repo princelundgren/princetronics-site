@@ -2,14 +2,18 @@
 status: building
 verified: 2026-12-27
 governs:
+  - src/assets/bench-*.webp
   - src/components/site/**
   - src/layouts/BaseLayout.astro
   - src/layouts/EntryLayout.astro
   - src/lib/bench-parts.ts
+  - src/lib/entry-cards.ts
   - src/lib/more-posts.ts
   - src/lib/navigation.ts
   - src/lib/theme-mode.ts
   - src/lib/wiring.ts
+  - src/pages/index.astro
+  - src/scripts/home.ts
   - src/scripts/post.ts
   - src/lib/topics.ts
   - src/lib/use-theme-mode.ts

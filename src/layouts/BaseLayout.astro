@@ -22,7 +22,7 @@ interface Props {
   menu: MenuItem[];
   image?: ImageMetadata;
   type?: 'website' | 'article';
-  /** Paints Astryx's page background, for a page that lays its own sheet on it. */
+  /** Paints Astryx's page background, for a page that lays its own sheet or cards on it. */
   desk?: boolean;
 }
 
@@ -73,6 +73,7 @@ const pageCss = [
       })();
     </script>
     <style is:inline set:html={siteColoursCss() + pageCss}></style>
+    <slot name="head" />
   </head>
   <body>
     <SiteHeader menu={menu} />

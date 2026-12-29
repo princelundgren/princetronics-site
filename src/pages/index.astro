@@ -1,23 +1,37 @@
 ---
-import { getEntry } from 'astro:content';
-import { AstryxHomePage } from '../components/astryx/AstryxHomePage';
+import AboutMe from '../components/site/AboutMe.astro';
+import PostGrid from '../components/site/PostGrid.astro';
+import Workbench from '../components/site/Workbench.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { benchStops } from '../lib/bench-parts';
 import { publishedPosts } from '../lib/entries';
-import { toEntryCards, topTopics } from '../lib/entry-cards';
+import { toEntryCards } from '../lib/entry-cards';
 import { siteMenu } from '../lib/navigation';
+import { requireHomePage } from '../lib/pages';
 
-const about = await getEntry('pages', 'about');
-if (!about) throw new Error('The home page needs pages/about.md: its summary is the line under the site name');
+const home = await requireHomePage();
 const published = await publishedPosts();
-const entries = await toEntryCards(published);
-const topics = topTopics(published);
+const cards = await toEntryCards(published);
+const stops = benchStops(published).map(({ part, post }) => ({ part, card: cards[published.indexOf(post)]! }));
 ---
 
-<BaseLayout
-  title="PrinceTronics"
-  description="Maker build guides and software projects, with the code and the lessons learned."
-  canonicalPath="/"
-  menu={await siteMenu('/')}
->
-  <AstryxHomePage client:load summary={about.data.summary} entries={entries} topics={topics} />
+<BaseLayout title="PrinceTronics" description={home.summary} canonicalPath="/" menu={await siteMenu('/')} desk>
+  <script is:inline slot="head">
+    if (window.WebGL2RenderingContext && navigator.connection?.saveData !== true) {
+      document.documentElement.dataset.bench = 'wanted';
+    }
+  </script>
+  <Workbench
+    greeting={home.greeting}
+    name={home.name}
+    summary={home.summary}
+    newest={cards[0]}
+    stops={stops}
+  />
+  <PostGrid cards={cards} />
+  <AboutMe portrait={home.portrait} portraitAlt={home.portraitAlt} entry={home.entry} />
 </BaseLayout>
+
+<script>
+  import '../scripts/home';
+</script>

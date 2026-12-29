@@ -5,10 +5,8 @@ import { describe, expect, it } from 'vitest';
 const page = (path: string) => readFileSync(`dist/${path}`, 'utf8');
 const linkedEntries = (html: string) => [...html.matchAll(/href="\/posts\/([^/"]+)\/"/g)].map(([, id]) => id);
 
-const cardsIn = (html: string) => html.match(/<article data-entry-card="true"[\s\S]*?<\/article>/g) ?? [];
 // The header's menu links topics on every page, so what a page itself links is read from here.
 const mainContent = (html: string) => html.slice(html.indexOf('role="main"'), html.indexOf('<footer'));
-const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 describe('menu', () => {
   it.each([
@@ -33,52 +31,23 @@ describe('menu', () => {
 });
 
 describe('home page', () => {
-  it("opens with the site's name and the About page's summary", () => {
+  it('links Learning in the navigation when the learning list has entries, and keeps the light/dark switch', () => {
     const html = page('index.html');
-    const h1Index = html.indexOf('>PrinceTronics</h1>');
-    const summaryIndex = html.indexOf('Who writes this site and why.', h1Index);
 
-    expect(h1Index).toBeGreaterThan(-1);
-    expect(summaryIndex).toBeGreaterThan(h1Index);
-  });
-
-  it('shows each card as cover, date, title, then summary', () => {
-    const [drone = '', ciPost = ''] = cardsIn(page('index.html'));
-
-    expect(drone.indexOf('<img')).toBeGreaterThan(-1);
-    expect(drone.indexOf('<img')).toBeLessThan(drone.indexOf('Mar 2026'));
-    expect(textOf(drone)).toMatch(/Mar 2026\s+A 3-inch FPV drone\s+A small, quiet/);
-    expect(textOf(ciPost)).toMatch(/Feb 2026\s+Pin your CI actions to commit SHAs\s+A tag can move under you/);
-  });
-
-  it('makes each card a single ClickableCard link', () => {
-    for (const card of cardsIn(page('index.html'))) {
-      expect(card.match(/<a\b/g)).toHaveLength(1);
-      expect(card).toContain('astryx-clickable-card');
-    }
-  });
-
-  it('renders filter controls, topic links, and the follow RSS callout on the home page', () => {
-    const html = page('index.html');
-    const followIndex = html.indexOf('Follow along');
-    expect(html).toContain('aria-label="Filter entries"');
-    expect(mainContent(html)).toContain('href="/tag/arduino/"');
-    expect(followIndex).toBeGreaterThan(-1);
-    expect(html.indexOf('href="/rss.xml"', followIndex)).toBeGreaterThan(followIndex);
-    expect(html.indexOf('href="/follow/"', followIndex)).toBeGreaterThan(followIndex);
+    expect(html.match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0]).toContain('href="/learning/"');
     expect(html).toContain('Dark mode');
-  });
-
-  it('lists every published post, newest first, without drafts', () => {
-    expect(linkedEntries(page('index.html'))).toEqual(['fpv-drone', 'pin-your-ci-actions', 'read-433mhz-codes']);
-  });
-
-  it('links Learning in the navigation when the learning list has entries', () => {
-    expect(page('index.html').match(/<nav[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0]).toContain('href="/learning/"');
   });
 });
 
 describe('posts page', () => {
+  it('shows each card as one link, with cover, date, title, then summary', () => {
+    const cards = page('posts/index.html').match(/<article data-entry-card="true"[\s\S]*?<\/article>/g) ?? [];
+
+    expect(cards).toHaveLength(3);
+    for (const card of cards) expect(card.match(/<a\b/g)).toHaveLength(1);
+    expect(cards[0]).toMatch(/<img[\s\S]*Mar 2026[\s\S]*A 3-inch FPV drone<[\s\S]*A small, quiet/);
+  });
+
   it('lists every published post, newest first', () => {
     expect(linkedEntries(page('posts/index.html'))).toEqual(['fpv-drone', 'pin-your-ci-actions', 'read-433mhz-codes']);
   });

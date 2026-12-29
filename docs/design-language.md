@@ -7,17 +7,16 @@ The look of the original PrinceTronics site, made readable on every screen. The 
 
 White pages, and posts as a white sheet on a grey desk, between a charcoal header and footer, with sky blue from the
 logo. Real photos of real builds, Prince's own words, and something useful in every corner. Never a product landing
-page: no hero slogans, no call-to-action banners (the front page still has an RSS banner; the interactive workbench
-removes it).
+page: no hero slogans, no call-to-action banners.
 
 ## Colour
 
 | Role | Name | Light | Dark | Use |
 |---|---|---|---|---|
 | Primary | Charcoal | `#33363b` | `#17191c` | Header and footer |
-| Secondary | Sky | `#6eb9d4` | `#6eb9d4` | The logo plate, the line under the current menu item, the parts list's heading strip and the keyboard focus ring on charcoal; dark text on it, never white |
+| Secondary | Sky | `#6eb9d4` | `#6eb9d4` | The logo plate, the line under the current menu item, the parts list's heading strip, the pressed topic filter, the line under a post card you point at, the current dot beside the tour and the keyboard focus ring on charcoal; dark text on it, never white |
 | Action | Deep sky | `#1c6b8c` | `#86cbe4` | Links; buttons use `#1c6b8c` in light and Sky in dark |
-| Desk | | `#e4e6e9` | `#1f2125` | Astryx's page background; it shows around a post's sheet, and other pages cover it |
+| Desk | | `#e4e6e9` | `#1f2125` | Astryx's page background; it shows around a post's sheet and behind the front page's cards and *About me*; other pages cover it |
 | Sheet | | `#ffffff` | `#2a2d32` | Where people read |
 | Side | | `#f1f2f4` | `#24272b` | Bands that set lists apart from the text: a post's sidebar, and up to 900px wide its parts list, other posts and *Hi, I'm …* box |
 | Text | Ink | `#3a3e45` | `#dfe2e6` | Titles and body |
@@ -44,6 +43,21 @@ is never used for text.
 Weight 600 marks small headings (`h4` and below) and the pins, parts and actions a reader must not miss. Text columns
 stay under about 85 characters.
 
+The front page is read from further off, so its headings are larger:
+
+| Style | Desktop | Up to 600px | Weight |
+|---|---|---|---|
+| Greeting, the name in 600 | 46 to 88px with the window | the same | 300 |
+| Line under the greeting | 21px | 18px | 400 |
+| Tour stop title | 30 to 44px with the window | the same | 300 |
+| *All posts* and *About me* | 42px | 34px | 300 |
+| Card title | 24px | 24px | 400 |
+
+## The workbench
+
+The top of the front page is dark in light and dark mode alike: a picture of the bench, faded into the workbench colour
+behind the words, which are white, silver and sky. Its buttons are keys that sink when pressed; *Build it* is sky.
+
 ## Shape and pictures
 
 - 12px corners on photos and panels, 10px on controls, as on the logo plate.
@@ -69,6 +83,13 @@ Hover and keyboard focus draw the same line.
 - A 3px sky line along the bottom of the header shows how far you have read; up to 600px it stays at the top of the
   window.
 - Nothing waits for a script to be readable. With reduced motion, nothing moves and the reading line doesn't show.
+
+## Motion on the front page
+
+- Cards and *About me* rise into place when reached; what is already in the window is left alone.
+- Filtered cards slide to their new places.
+- The dots beside the tour mark the stop in view.
+- With reduced motion, nothing moves and the tour is a plain list.
 
 ## Site colours
 

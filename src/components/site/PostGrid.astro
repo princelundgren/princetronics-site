@@ -1,0 +1,150 @@
+---
+import type { EntryCard } from '../../lib/entry-cards';
+import { TOPICS } from '../../lib/topics';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  /** Newest first. */
+  cards: EntryCard[];
+}
+
+/**
+ * Every post as a card, with a filter per topic once two topics have posts. The filters are `hidden` until
+ * `scripts/home.ts` runs them; where scripting is on, their room is kept meanwhile.
+ */
+const { cards } = Astro.props;
+const topics = TOPICS.filter(({ id }) => cards.some((card) => card.topics.includes(id)));
+---
+
+<section class="posts" id="posts">
+  <div class="head">
+    <h2>
+      <span aria-live="polite" aria-atomic="true">
+        <span data-which>All posts</span> <span class="count" data-count>{cards.length}</span>
+      </span>
+    </h2>
+    {
+      topics.length > 1 && (
+        <div class="filters" role="group" aria-label="Show posts for" data-filters hidden>
+          <button type="button" data-filter="all" aria-pressed="true">
+            All
+          </button>
+          {topics.map(({ id, label }) => (
+            <button type="button" data-filter={id} aria-pressed="false">
+              {label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <div class="grid">
+    {cards.map((card, index) => <PostCard card={card} isWide={index < 2} />)}
+  </div>
+</section>
+
+<style>
+  .posts {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: 84px 20px 30px;
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 30px;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 34px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 42px;
+    font-weight: 300;
+    line-height: 1.25;
+  }
+
+  .count {
+    margin-left: 10px;
+    color: var(--color-text-secondary);
+    font-size: 18px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  @media (scripting: enabled) {
+    .filters[hidden] {
+      display: flex;
+      visibility: hidden;
+    }
+  }
+
+  button {
+    min-height: 44px;
+    padding: 12px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
+    font: 400 17px/1 var(--font-family-body);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      transform 0.12s;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--site-sky);
+    color: var(--site-on-sky);
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 26px;
+  }
+
+  @media (max-width: 600px) {
+    .posts {
+      padding: 54px 18px 10px;
+    }
+
+    h2 {
+      font-size: 34px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+
+    button:active {
+      transform: none;
+    }
+  }
+</style>

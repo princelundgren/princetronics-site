@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { menuItems } from '../src/lib/navigation';
-import { levelOf, topicsOf } from '../src/lib/topics';
+import { levelOf, topicLabels, topicsOf } from '../src/lib/topics';
 
 const posts = [{ data: { tags: ['Arduino'] } }];
 
@@ -16,6 +16,10 @@ describe('topics', () => {
     expect(levelOf(['Arduino', 'beginner'])).toBe('Beginner');
     expect(levelOf(['Advanced', 'Beginner'])).toBe('Beginner');
     expect(levelOf(['Arduino'])).toBeUndefined();
+  });
+
+  it('joins the labels in menu order', () => {
+    expect(topicLabels(['arduino', 'raspberry-pi'])).toBe('Raspberry Pi, Arduino');
   });
 });
 
