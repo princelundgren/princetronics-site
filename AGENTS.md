@@ -61,15 +61,16 @@ A CDK app with its own package (`cd infra && npm ci`). Synth reads the viewer-re
   First-party JavaScript, Astro prefetch, and hydrated React/Astryx islands are allowed.
 - The design is `docs/superpowers/specs/2026-11-05-princetronics-rebuild-design.md`; change it with the code it
   describes.
-- CI runs on GitHub-hosted runners, actions pinned to full commit SHAs, with a read-only token. The Claude review is
-  the exception: it calls the shared reusable workflow at its moving `v2` tag, which only that repository's maintainer
-  can move, so each release reaches this repository without a pull request here. Its token can also comment on pull
-  requests and get the OIDC token that reads the review's Claude token. The Gemini review is a second exception, at
-  the `v1` tag of `princelundgren/prince-gemini-pr-review-workflow`: it runs only when the maintainer adds the
-  `gemini-review` label and never gates a merge.
+- CI runs on GitHub-hosted runners, actions pinned to full commit SHAs, with a read-only token. The AI review
+  (`.github/workflows/ai-review.yml`) is the exception: it calls
+  `princelundgren/prince-gemini-pr-review-workflow/.github/workflows/ai-review.yml` at its moving `v1` tag, which
+  only that repository's maintainer can move, so each release reaches this repository without a pull request here. It
+  reviews the maintainer's events on a ready pull request and skips anyone else's, uses its token to comment on
+  pull requests and read its secret over OIDC, and isn't a required check; an agent still needs its summary to merge
+  (below).
 - Signed commits; changes land through pull requests.
-- **An agent merges only its own pull request**, once every check is green and Claude's review is read: the summary
-  comment whose first line is `## Claude review of <sha>` must name the head. With no such summary, stop and leave the
+- **An agent merges only its own pull request**, once every check is green and the AI review is read: the summary
+  comment whose first line is `## AI review of <sha>` must name the head. With no such summary, stop and leave the
   merge to the maintainer, `princelundgren`. Fix a 🔴 or answer why not; fix or answer a 🟡; fix a 🔵 only in a push
   that also fixes something else, otherwise answer it. Reply in each thread the review opened, then resolve it; a
   thread a person opened gets a reply and stays theirs to resolve. Merge with a merge commit, as one command:
