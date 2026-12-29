@@ -16,6 +16,14 @@ describe('wireColours', () => {
     expect(wireColours(['Pin', 'Module'], [['3.3V', 'IN'], ['OUT', '3,3 V'], ['3V3', 'VIN']])).toEqual(['red', 'red', 'red']);
   });
 
+  it('knows a numbered ground pin, and no word that only contains "ground"', () => {
+    expect(wireColours(['Pin', 'Module'], [['GND1', '-'], ['D4', 'GND_2'], ['D5', 'Background light']])).toEqual([
+      'black',
+      'black',
+      'orange',
+    ]);
+  });
+
   it('does not take another voltage for power', () => {
     expect(wireColours(['Pin', 'Module'], [['12V', 'a'], ['13.3V', 'b'], ['1.5 V', 'c']])).toEqual([
       'orange',
